@@ -48,6 +48,11 @@ export default defineConfig(
     },
   },
   {
+    // Test helpers export render functions next to small wrapper components.
+    files: ['**/*.test.{ts,tsx}', 'src/test/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     files: ['*.ts'],
     rules: {
       '@typescript-eslint/explicit-module-boundary-types': 'warn',

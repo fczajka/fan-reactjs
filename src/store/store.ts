@@ -1,35 +1,33 @@
-import { configureStore } from '@reduxjs/toolkit';
-import {
-  persistReducer,
-  FLUSH,
-  REHYDRATE,
-  PAUSE,
-  PERSIST,
-  PURGE,
-  REGISTER,
-} from 'redux-persist';
-import storage from 'redux-persist/es/storage';
-import foodReducer from './slices/food';
+import { combineReducers, configureStore } from '@reduxjs/toolkit';
+import calculatorReducer from './slices/calculator';
+import { loadCalculatorState, saveCalculatorState } from './persistence';
 
-const persistConfig = {
-  key: 'root',
-  version: 1,
-  storage,
-};
+const rootReducer = combineReducers({ calculator: calculatorReducer });
 
-const persistedReducer = persistReducer(persistConfig, foodReducer);
+export type RootState = ReturnType<typeof rootReducer>;
 
-const store = configureStore({
-  reducer: { sum: persistedReducer },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({
-      serializableCheck: {
-        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
-      },
-    }),
-});
+export function setupStore(preloadedState?: Partial<RootState>) {
+  return configureStore({ reducer: rootReducer, preloadedState });
+}
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export type AppStore = ReturnType<typeof setupStore>;
+export type AppDispatch = AppStore['dispatch'];
+
+/** Saves the calculator to localStorage whenever it changes. */
+export function persistCalculator(store: AppStore, storage?: Storage) {
+  let saved = store.getState().calculator;
+  // Write once right away so data migrated from the old format is kept.
+  saveCalculatorState(saved, storage);
+  return store.subscribe(() => {
+    const current = store.getState().calculator;
+    if (current === saved) return;
+    saved = current;
+    saveCalculatorState(current, storage);
+  });
+}
+
+const calculator = loadCalculatorState();
+const store = setupStore(calculator ? { calculator } : undefined);
+persistCalculator(store);
 
 export default store;

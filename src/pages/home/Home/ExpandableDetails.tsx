@@ -1,39 +1,39 @@
-import { useContext } from 'react';
 import { Link } from 'react-router';
+import { m } from 'motion/react';
 import type { ExpandableDetailsProps } from './interface';
-import IsOpenContext from '@IsOpen';
 import { Button } from '@ui';
 import { ButtonTypes } from '@enums';
-import { foodInfoFactory, getNutrient } from '@helpers';
-import { ADD_FOOD } from '@storeSlices';
-import { useSelector } from 'react-redux';
-import type { RootState } from '@store';
-import type { FoodInfo } from '@interfaces';
+import { addFood } from '@storeSlices';
 import { useAppDispatch } from '@storeHooks';
-import { mainNutrientIds } from './constants';
-import { motion } from 'motion/react';
+import { getNutrient, NUTRIENTS, nutrientAmounts } from '@nutrients';
 import { getNutrientDisplayName } from './utils';
 
-function ExpandableDetails({ food, expandedId }: ExpandableDetailsProps) {
-  const [IsOpen] = useContext(IsOpenContext);
+function ExpandableDetails({ id, food, isExpanded }: ExpandableDetailsProps) {
   const dispatch = useAppDispatch();
-  const storeData = useSelector((state: RootState) => state);
 
   const handleAddToCalculator = () => {
-    const foodInfo: FoodInfo = foodInfoFactory(storeData, food, 100);
-    dispatch(ADD_FOOD(foodInfo));
+    dispatch(
+      addFood({
+        fdcId: food.fdcId,
+        name: food.description,
+        grams: 100,
+        amounts: nutrientAmounts(food, 100),
+      }),
+    );
   };
 
   return (
-    <motion.div
+    <m.div
+      id={id}
       initial={false}
-      animate={{ height: expandedId === food.fdcId ? 'auto' : 0 }}
+      animate={{ height: isExpanded ? 'auto' : 0 }}
       transition={{ duration: 0.3 }}
+      // Collapsed content stays out of the tab order and the accessibility tree.
+      inert={!isExpanded}
       className='text-xs sm:text-sm lg:text-base overflow-hidden'
     >
       <ul className='grid grid-cols-2 gap-4 my-4'>
-        {mainNutrientIds
-          .map((nutrientId) => getNutrient(food, nutrientId))
+        {NUTRIENTS.map(({ id: nutrientId }) => getNutrient(food, nutrientId))
           .filter((nutrient) => nutrient !== undefined)
           .map((nutrient) => (
             <li
@@ -50,23 +50,21 @@ function ExpandableDetails({ food, expandedId }: ExpandableDetailsProps) {
       <div className='flex justify-between'>
         <Link
           className='px-2 py-1 rounded-full bg-sky-bright lg:px-4 lg:py-2'
-          to='/details'
+          to={`/food/${food.fdcId}`}
           state={food}
-          tabIndex={IsOpen ? -1 : 0}
         >
           View Details
         </Link>
         <Button
           myStyle='px-2 py-1 bg-sky-bright lg:px-4 lg:py-2'
           callback={handleAddToCalculator}
-          aria={`Add ${food.description} to calculator`}
+          aria={`Add to calculator: 100 g of ${food.description}`}
           type={ButtonTypes.button}
-          tabIndex={IsOpen ? -1 : 0}
         >
           Add to calculator
         </Button>
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 

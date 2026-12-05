@@ -1,15 +1,8 @@
-import { useCallback, useContext } from 'react';
+import { useCallback } from 'react';
 import type { FormProps } from './interface';
-import {
-  checkText,
-  clearFormText,
-  clearText,
-  foodNameText,
-  searchFoodText,
-} from './constants';
+import { checkText, clearText, foodNameText } from './constants';
 import { handleClearInput } from '@helpers';
 import { ButtonTypes } from '@enums';
-import IsOpenContext from '@IsOpen';
 import { Button } from '@ui';
 
 function Form({
@@ -18,8 +11,6 @@ function Form({
   setIsClicked,
   setFoods,
 }: FormProps) {
-  const [IsOpen] = useContext(IsOpenContext);
-
   const requestFood = useCallback(() => {
     setIsClicked(true);
   }, [setIsClicked]);
@@ -38,7 +29,6 @@ function Form({
       >
         {foodNameText}
         <input
-          tabIndex={IsOpen ? -1 : 0}
           className='bg-sky-light font-primary rounded-primary p-primary mt-2 text-sm transition-all placeholder:text-dark-blue hover:bg-sky-bright focus:bg-sky-bright sm:text-base lg:text-lg'
           type='text'
           id='food'
@@ -49,20 +39,18 @@ function Form({
       </label>
       <div className='w-full flex justify-between mt-4 gap-4'>
         <Button
-          tabIndex={IsOpen ? -1 : 0}
           callback={() => {
             return;
           }}
-          aria={searchFoodText}
+          aria={checkText}
           type={ButtonTypes.submit}
           myStyle='basis-8/12 text-sm p-primary bg-lavender-light hover:bg-lavender-bright focus:bg-lavender-bright sm:text-base'
         >
           {checkText}
         </Button>
         <Button
-          tabIndex={IsOpen ? -1 : 0}
           callback={() => handleClearInput(setFoods, setInputValue)}
-          aria={clearFormText}
+          aria={clearText}
           type={ButtonTypes.reset}
           myStyle='basis-4/12 text-sm p-primary bg-sunshine-light hover:bg-sunshine-bright focus:bg-sunshine-bright sm:text-base'
         >

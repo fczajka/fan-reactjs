@@ -1,4 +1,3 @@
-import type { SetStateActionBoolean } from '@types';
 import type { ReactElement } from 'react';
 
 export interface ReactElementChildren {
@@ -6,6 +5,6 @@ export interface ReactElementChildren {
 }
 
 export interface ModalProps {
-  showModal: boolean;
-  setShowModal: SetStateActionBoolean;
+  /** `remember` keeps the modal closed on later visits. */
+  onClose: (remember: boolean) => void;
 }

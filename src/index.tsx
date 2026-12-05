@@ -4,12 +4,10 @@ import './index.css';
 import EntryPoint from './EntryPoint.tsx';
 
 const rootElement = document.getElementById('root');
-if (rootElement) {
-  createRoot(rootElement).render(
-    <StrictMode>
-      <EntryPoint />
-    </StrictMode>,
-  );
-} else {
-  console.error('Root element not found');
-}
+if (!rootElement) throw new Error('Root element #root not found');
+
+createRoot(rootElement).render(
+  <StrictMode>
+    <EntryPoint />
+  </StrictMode>,
+);

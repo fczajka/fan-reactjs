@@ -1,19 +1,15 @@
-import type { InitialState } from '@interfaces';
+import type { CalculatorFood } from '@storeSlices';
+import type { NutrientAmounts } from '@nutrients';
 
-export interface TableBodyProps {
-  data: InitialState;
+export interface CalculatorProps {
+  close: () => void;
 }
 
 export interface TableHeadProps {
-  IsOpen: boolean;
-  SetIsOpen: (isOpen: boolean) => void;
+  grams: number;
+  amounts: NutrientAmounts;
 }
 
-export interface CardProps {
-  foodName: string;
-  nutrients: {
-    name: string;
-    value: string | number;
-    unit?: string;
-  }[];
+export interface TableBodyProps {
+  foods: CalculatorFood[];
 }

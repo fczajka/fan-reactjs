@@ -1,27 +1,25 @@
-import type { TableBodyProps } from './interface';
+import type { TableHeadProps } from './interface';
+import { formatAmount, NUTRIENTS } from '@nutrients';
 
-function TableHead({ data }: TableBodyProps) {
+function TableHead({ grams, amounts }: TableHeadProps) {
   return (
-    <ul className='grid grid-cols-2 gap-4'>
-      {data.nutrients.map(
-        (nutrient) =>
-          nutrient.unit && (
-            <li
-              key={nutrient.name}
-              className={`flex justify-between text-xs px-2 py-0.5 ${nutrient.name === 'Grams' && 'col-span-2'} md:text-sm lg:text-base`}
-            >
-              <div>{nutrient.name}</div>
-              <div>
-                {nutrient.unit === 'kcal'
-                  ? typeof nutrient.value === 'number' &&
-                    `${Math.abs(Math.round(nutrient.value))} ${nutrient.unit}`
-                  : typeof nutrient.value === 'number' &&
-                    `${Math.abs(nutrient.value).toFixed(2)} ${nutrient.unit}`}
-              </div>
-            </li>
-          ),
-      )}
-    </ul>
+    <dl className='grid grid-cols-2 gap-4'>
+      {NUTRIENTS.map(({ key, label, unit }) => (
+        <div
+          key={key}
+          className='flex justify-between text-xs px-2 py-0.5 md:text-sm lg:text-base'
+        >
+          <dt>{label}</dt>
+          <dd>
+            {formatAmount(key, amounts[key])} {unit}
+          </dd>
+        </div>
+      ))}
+      <div className='col-span-2 flex justify-between text-xs px-2 py-0.5 md:text-sm lg:text-base'>
+        <dt>Grams</dt>
+        <dd>{grams.toFixed(2)} g</dd>
+      </div>
+    </dl>
   );
 }
 

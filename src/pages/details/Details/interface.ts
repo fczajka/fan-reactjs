@@ -1,8 +1,10 @@
-import type { FoodInfo } from '@interfaces';
+import type { FoodResponse } from '@interfaces';
+import type { NutrientAmounts } from '@nutrients';
 
 export interface ButtonsProps {
-  foodInfo: FoodInfo;
-  name: string;
+  food: FoodResponse;
+  grams: number;
+  amounts: NutrientAmounts;
 }
 
 export interface GramsControlsProps {
@@ -11,6 +13,6 @@ export interface GramsControlsProps {
 }
 
 export interface TableProps {
-  inputValue: number;
-  foodInfo: FoodInfo;
+  grams: number;
+  amounts: NutrientAmounts;
 }

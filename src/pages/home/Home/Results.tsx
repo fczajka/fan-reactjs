@@ -1,6 +1,6 @@
 import { useReducedMotion } from 'motion/react';
 import Result from './Result';
-import Loader from './Loader';
+import { Loader } from '@ui';
 import type { ResultsProps } from './interface';
 import { displayLoadingCircle } from './utils';
 import { delays } from './constants';

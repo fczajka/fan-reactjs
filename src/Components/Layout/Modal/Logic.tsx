@@ -1,23 +1,11 @@
-import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReactElementChildren } from './interface';
 
+// Renders into the #modal element from index.html. Rendering straight into a
+// node that is already in the document lets autoFocus work on mount.
 function Logic({ children }: ReactElementChildren) {
-  const [el] = useState(() => document.createElement('div'));
-
-  useEffect(() => {
-    const modalRoot = document.getElementById('modal');
-    if (!modalRoot) return;
-
-    modalRoot.appendChild(el);
-
-    // eslint-disable-next-line consistent-return
-    return () => {
-      modalRoot.removeChild(el);
-    };
-  }, [el]);
-
-  return createPortal(<>{children}</>, el);
+  const modalRoot = document.getElementById('modal');
+  return modalRoot ? createPortal(children, modalRoot) : children;
 }
 
 export default Logic;

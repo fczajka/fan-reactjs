@@ -1,38 +1,42 @@
-import { useContext } from 'react';
 import { Link } from 'react-router';
 import { BsCalculator } from 'react-icons/bs';
 import { RiArrowGoBackFill } from 'react-icons/ri';
 import type { ButtonsProps } from './interface';
 import { addToCalculatorText, goBackText } from './constants';
 import { ButtonTypes } from '@enums';
-import IsOpenContext from '@IsOpen';
 import { Button } from '@ui';
 import { useAppDispatch } from '@storeHooks';
-import { ADD_FOOD } from '@storeSlices';
+import { addFood } from '@storeSlices';
 
-function Buttons({ foodInfo, name }: ButtonsProps) {
-  const [IsOpen] = useContext(IsOpenContext);
+function Buttons({ food, grams, amounts }: ButtonsProps) {
   const dispatch = useAppDispatch();
 
   return (
     <div className='flex justify-between mt-4'>
       <Button
-        tabIndex={IsOpen ? -1 : 0}
-        callback={() => dispatch(ADD_FOOD(foodInfo))}
-        aria={`Add ${name} to calculator`}
-        type={ButtonTypes.submit}
+        callback={() =>
+          dispatch(
+            addFood({
+              fdcId: food.fdcId,
+              name: food.description,
+              grams,
+              amounts,
+            }),
+          )
+        }
+        aria={`Add to calculator: ${grams} g of ${food.description}`}
+        type={ButtonTypes.button}
         myStyle='basis-7/12 p-primary text-sm flex items-center justify-center bg-lavender-light hover:bg-lavender-bright focus:bg-lavender-bright sm:text-base'
       >
         <span className='mx-1'>{addToCalculatorText}</span>
-        <BsCalculator />
+        <BsCalculator aria-hidden='true' />
       </Button>
       <Link
-        tabIndex={IsOpen ? -1 : 0}
         to='/'
         className='basis-4/12 p-primary text-sm flex items-center justify-center rounded-full bg-sunshine-light transition-all hover:bg-sunshine-bright focus:bg-sunshine-bright sm:text-base'
       >
         <span className='mx-1'>{goBackText}</span>
-        {<RiArrowGoBackFill />}
+        <RiArrowGoBackFill aria-hidden='true' />
       </Link>
     </div>
   );

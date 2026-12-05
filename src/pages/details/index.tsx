@@ -1,38 +1,57 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router';
-import { useSelector } from 'react-redux';
-import { foodInfoFactory } from '@helpers';
+import { useLocation, useParams } from 'react-router';
 import DetailsTable from './Details/DetailsTable';
 import GramsControls from './Details/GramsControls';
 import Buttons from './Details/Buttons';
-import { Transition } from '@ui';
-import type { RootState } from '@store';
-import type { FoodInfo, FoodResponse } from '@interfaces';
+import useFood from './useFood';
+import { Loader, NotFound, Transition } from '@ui';
+import { nutrientAmounts } from '@nutrients';
+import type { FoodResponse } from '@interfaces';
+
+const MAX_GRAMS = 5000;
+
+function parseFoodId(value: string | undefined) {
+  return value && /^\d{1,10}$/.test(value) ? Number(value) : null;
+}
 
 function Details() {
-  const [inputValue, setInputValue] = useState<number>(100);
+  const params = useParams();
   const location = useLocation();
-  const data = location.state as FoodResponse;
-  const storeData = useSelector((state: RootState) => state);
+  const [grams, setGramsValue] = useState<number>(100);
+  const id = parseFoodId(params.fdcId);
+  const result = useFood(id, location.state as FoodResponse | null);
 
-  function setGrams(inputValue: number) {
-    if (inputValue > 5000) return;
-
-    if (inputValue < 0) return;
-
-    setInputValue(inputValue);
+  function setGrams(value: number) {
+    if (value < 0 || value > MAX_GRAMS) return;
+    setGramsValue(value);
   }
 
-  const foodInfo: FoodInfo = foodInfoFactory(storeData, data, inputValue);
+  if (result.status === 'loading') return <Loader />;
+  if (result.status === 'not-found') {
+    return (
+      <NotFound
+        title='Food not found'
+        message='FoodData Central has no food with this id.'
+      />
+    );
+  }
+  if (result.status === 'error') {
+    return (
+      <NotFound title='Could not load this food' message={result.message} />
+    );
+  }
+
+  const { food } = result;
+  const amounts = nutrientAmounts(food, grams);
 
   return (
     <Transition>
       <h2 className='text-center font-secondary text-lg pb-4 sm:text-xl lg:text-2xl'>
-        {data.description}
+        {food.description}
       </h2>
-      <DetailsTable inputValue={inputValue} foodInfo={foodInfo} />
-      <GramsControls inputValue={inputValue} setGrams={setGrams} />
-      <Buttons foodInfo={foodInfo} name={data.description} />
+      <DetailsTable grams={grams} amounts={amounts} />
+      <GramsControls inputValue={grams} setGrams={setGrams} />
+      <Buttons food={food} grams={grams} amounts={amounts} />
     </Transition>
   );
 }

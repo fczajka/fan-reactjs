@@ -42,12 +42,15 @@
 -   Redux Toolkit - version 2
 -   React Router - version 8
 -   Motion - version 15
+-   Vitest - version 5, with Testing Library and axe-core
 
 ## Features
 
 -   Get helpful information about your favorite food in a few seconds
 -   Receive ten foods that best match your query
 -   Every query is cached, locally
+-   Every food has its own link (`/food/<id>`) that can be shared or bookmarked
+-   A calculator sums up the nutrients of the foods you add, and remembers them
 
 ## Setup
 
@@ -65,15 +68,22 @@ The app gets its data from the [FoodData Central API](https://fdc.nal.usda.gov/a
 FDC_API_KEY=your-key
 ```
 
-The key is only used by the `/api/search` proxy (`api/search.ts`), so it never reaches the browser.
+The key is only used by the API proxy in `api/` (`/api/search` and `/api/food`), so it never reaches the browser.
 
 ## Usage
 
 Once you complete the setup, run `npm run dev` to start the application (Node.js 22.22 or newer is required). You will then be able to access it at localhost:5173. After doing so, you are good to go. `npm run build` followed by `npm run preview` serves the production build, including the API proxy.
 
+Other scripts:
+
+-   `npm test` runs the tests once (`npm run test:watch` keeps them running, `npm run coverage` adds a coverage report)
+-   `npm run typecheck`, `npm run lint` and `npm run format:check` run the static checks
+
+GitHub Actions (`.github/workflows/ci.yml`) runs all of these, and the build, on every push to `main` and every pull request.
+
 ## Deployment
 
-The app is set up for [Vercel](https://vercel.com): import the GitHub repository there, add `FDC_API_KEY` under Project Settings, Environment Variables, and deploy. `vercel.json` sends every non-API route to the single-page app, and `api/search.ts` runs as a Vercel Function whose responses are cached on Vercel's CDN.
+The app is set up for [Vercel](https://vercel.com): import the GitHub repository there, add `FDC_API_KEY` under Project Settings, Environment Variables, and deploy. `vercel.json` sends every non-API route to the single-page app, and the files in `api/` run as Vercel Functions whose responses are cached on Vercel's CDN.
 
 ## Project Status
 
@@ -81,9 +91,7 @@ Completed.
 
 ## Room for improvement
 
--   Use toastify
--   Add code splitting and SSR
--   Refactor code
+-   Server-side rendering
 
 ## Acknowledgements
 

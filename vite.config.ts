@@ -1,32 +1,54 @@
-import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite';
-import react from '@vitejs/plugin-react-swc';
+/// <reference types="vitest/config" />
+import {
+  defineConfig,
+  loadEnv,
+  type Connect,
+  type Logger,
+  type Plugin,
+} from 'vite';
+import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { GET as searchFoods } from './api/search';
+import { GET as getFood } from './api/food.ts';
+import { GET as searchFoods } from './api/search.ts';
 
-// Serves the Vercel functions from api/ on the Vite dev and preview servers.
+const API_ROUTES: Partial<
+  Record<string, (request: Request) => Promise<Response>>
+> = {
+  '/api/search': searchFoods,
+  '/api/food': getFood,
+};
+
+// Serves the Vercel Functions from api/ on the Vite dev and preview servers.
 function apiRoutes(): Plugin {
-  const handler: Connect.NextHandleFunction = (req, res) => {
-    const url = new URL(req.originalUrl ?? '/', 'http://localhost');
-    searchFoods(new Request(url))
-      .then(async (response) => {
-        res.statusCode = response.status;
-        response.headers.forEach((value, key) => res.setHeader(key, value));
-        res.end(await response.text());
-      })
-      .catch((error: unknown) => {
-        console.error(error);
-        res.statusCode = 500;
-        res.end();
-      });
-  };
+  const middleware =
+    (logger: Logger): Connect.NextHandleFunction =>
+    (req, res, next) => {
+      const url = new URL(req.originalUrl ?? '/', 'http://localhost');
+      const route = API_ROUTES[url.pathname];
+      if (!route) {
+        next();
+        return;
+      }
+      route(new Request(url))
+        .then(async (response) => {
+          res.statusCode = response.status;
+          response.headers.forEach((value, key) => res.setHeader(key, value));
+          res.end(await response.text());
+        })
+        .catch((error: unknown) => {
+          logger.error(String(error));
+          res.statusCode = 500;
+          res.end();
+        });
+    };
 
   return {
     name: 'api-routes',
     configureServer: (server) => {
-      server.middlewares.use('/api/search', handler);
+      server.middlewares.use(middleware(server.config.logger));
     },
     configurePreviewServer: (server) => {
-      server.middlewares.use('/api/search', handler);
+      server.middlewares.use(middleware(server.config.logger));
     },
   };
 }
@@ -42,6 +64,17 @@ export default defineConfig(({ mode }) => {
     resolve: {
       // Path aliases are defined once, in tsconfig.app.json "paths".
       tsconfigPaths: true,
+    },
+    test: {
+      environment: 'jsdom',
+      setupFiles: ['./src/test/setup.ts'],
+      restoreMocks: true,
+      unstubGlobals: true,
+      unstubEnvs: true,
+      coverage: {
+        include: ['src/**', 'api/**'],
+        exclude: ['**/*.test.*', 'src/test/**', 'api/_tests/**'],
+      },
     },
   };
 });

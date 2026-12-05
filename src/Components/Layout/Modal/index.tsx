@@ -1,23 +1,12 @@
-import { useState, useEffect } from 'react';
 import Logic from './Logic';
 import Modal from './Modal';
-import { handleModal } from '@helpers';
+import type { ModalProps } from './interface';
 
-function WrapperModal() {
-  const [showModal, setShowModal] = useState<boolean>(true);
-
-  const isModalClosed = localStorage.getItem('modal');
-
-  useEffect(() => {
-    handleModal(isModalClosed, setShowModal);
-  }, [isModalClosed]);
-
+function WrapperModal({ onClose }: ModalProps) {
   return (
-    showModal && (
-      <Logic>
-        <Modal showModal={showModal} setShowModal={setShowModal} />
-      </Logic>
-    )
+    <Logic>
+      <Modal onClose={onClose} />
+    </Logic>
   );
 }
 

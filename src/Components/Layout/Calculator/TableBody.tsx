@@ -1,54 +1,58 @@
-import { useContext } from 'react';
 import type { TableBodyProps } from './interface';
-import IsOpenContext from '@IsOpen';
 import { useAppDispatch } from '@storeHooks';
-import { DELETE_FOOD } from '@storeSlices';
+import { removeFood } from '@storeSlices';
 import { Button } from '@ui';
 import { ButtonTypes } from '@enums';
 import { MdOutlineClose } from 'react-icons/md';
+import { formatAmount, NUTRIENTS } from '@nutrients';
 
-function TableBody({ data }: TableBodyProps) {
-  const [IsOpen] = useContext(IsOpenContext);
+function TableBody({ foods }: TableBodyProps) {
   const dispatch = useAppDispatch();
+
+  if (foods.length === 0) {
+    return (
+      <p className='text-sm text-slate-700 lg:text-base'>
+        No foods added yet. Use “Add to calculator” on a food.
+      </p>
+    );
+  }
 
   return (
     <ul className='w-full flex flex-col flex-1 gap-4 pb-2 overflow-y-scroll overflow-hidden'>
-      {data.foods.map((foodInfo) => (
+      {foods.map((food) => (
         <li
           className='grid grid-cols-2 gap-4 bg-sky-pale rounded-primary p-4'
-          key={foodInfo.id}
+          key={food.id}
         >
-          {foodInfo.food.map((nutrients) =>
-            nutrients.name === 'Name' ? (
-              <div
-                key={nutrients.name}
-                className='col-span-2 flex justify-between items-center gap-0.5 lg:gap-4'
-              >
-                <h3 className='text-sm lg:text-lg'>{nutrients.value}</h3>
-                <Button
-                  tabIndex={IsOpen ? 0 : -1}
-                  callback={() => {
-                    dispatch(DELETE_FOOD(foodInfo));
-                  }}
-                  aria='Close calculator'
-                  type={ButtonTypes.button}
-                  myStyle='rounded-full'
-                >
-                  <MdOutlineClose className='text-lg p-0.5 bg-slate-900 text-sunrise-pale rounded-full lg:text-2xl lg:p-1' />
-                </Button>
-              </div>
-            ) : (
-              <div
-                key={nutrients.name}
-                className={`flex justify-between items-center text-xs ${nutrients.name === 'Grams' && 'col-span-2'} lg:text-base`}
-              >
-                <div>{nutrients.name}</div>
-                <div>
-                  {nutrients.value} {nutrients.unit}
-                </div>
-              </div>
-            ),
-          )}
+          <div className='col-span-2 flex justify-between items-center gap-0.5 lg:gap-4'>
+            <h4 className='text-sm lg:text-lg'>{food.name}</h4>
+            <Button
+              callback={() => dispatch(removeFood(food.id))}
+              aria={`Remove ${food.name} from calculator`}
+              type={ButtonTypes.button}
+              myStyle='rounded-full'
+            >
+              <MdOutlineClose
+                aria-hidden='true'
+                className='text-lg p-0.5 bg-slate-900 text-sunrise-pale rounded-full lg:text-2xl lg:p-1'
+              />
+            </Button>
+          </div>
+          {NUTRIENTS.map(({ key, label, unit }) => (
+            <div
+              key={key}
+              className='flex justify-between items-center text-xs lg:text-base'
+            >
+              <span>{label}</span>
+              <span>
+                {formatAmount(key, food.amounts[key])} {unit}
+              </span>
+            </div>
+          ))}
+          <div className='col-span-2 flex justify-between items-center text-xs lg:text-base'>
+            <span>Grams</span>
+            <span>{food.grams.toFixed(2)} g</span>
+          </div>
         </li>
       ))}
     </ul>

@@ -27,6 +27,7 @@ export interface LoadingCircleProps {
 }
 
 export interface ExpandableDetailsProps {
+  id: string;
   food: FoodResponse;
-  expandedId: number | null;
+  isExpanded: boolean;
 }

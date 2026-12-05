@@ -15,6 +15,9 @@ interface FetchedFoods {
   errorMessage: string;
 }
 
+/** Delay between the last keystroke and the search request. */
+export const SEARCH_DEBOUNCE_MS = 300;
+
 const NO_FOODS: FoodResponse[] = [];
 
 function getValidationError(food: string) {
@@ -68,26 +71,32 @@ export default function useFoodList(food: string) {
     if (!shouldFetch) return undefined;
 
     const controller = new AbortController();
-    fetchFoods(food, controller.signal).then(
-      (foods) => {
-        localStorage.setItem(food, JSON.stringify(foods));
-        if (!controller.signal.aborted) {
-          setFetched({ query: food, foods, errorMessage: '' });
-        }
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) {
-          setFetched({
-            query: food,
-            foods: NO_FOODS,
-            errorMessage:
-              error instanceof SearchError ? error.message : GENERIC_ERROR,
-          });
-        }
-      },
-    );
+    // Wait until typing pauses, so "chicken breast" is one request, not twelve.
+    const timer = setTimeout(() => {
+      fetchFoods(food, controller.signal).then(
+        (foods) => {
+          localStorage.setItem(food, JSON.stringify(foods));
+          if (!controller.signal.aborted) {
+            setFetched({ query: food, foods, errorMessage: '' });
+          }
+        },
+        (error: unknown) => {
+          if (!controller.signal.aborted) {
+            setFetched({
+              query: food,
+              foods: NO_FOODS,
+              errorMessage:
+                error instanceof SearchError ? error.message : GENERIC_ERROR,
+            });
+          }
+        },
+      );
+    }, SEARCH_DEBOUNCE_MS);
 
-    return () => controller.abort();
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [food, shouldFetch]);
 
   let state: FoodListState;

@@ -1,31 +1,16 @@
-import type {
-  Dispatch,
-  JSX,
-  ReactElement,
-  RefObject,
-  SetStateAction,
-} from 'react';
+import type { Dispatch, JSX, ReactElement, SetStateAction } from 'react';
 import type { FoodResponse } from './Interfaces';
 
-export type Status = 'unloaded' | 'loading' | 'loaded' | 'error';
+export type Status = 'loading' | 'loaded' | 'error';
 
 export type ButtonChildren =
-  | (string | ReactElement)[]
-  | string
-  | JSX.Element
-  | number;
-
-export type SetStateActionBoolean = Dispatch<SetStateAction<boolean>>;
+  (string | ReactElement)[] | string | JSX.Element | number;
 
 export type SetStateActionString = Dispatch<SetStateAction<string>>;
-
-export type SetStateActionNumber = Dispatch<SetStateAction<number>>;
 
 export type SetStateActionFoodsResponse = Dispatch<
   SetStateAction<FoodResponse[]>
 >;
-
-export type MutableRef = RefObject<HTMLDivElement | null>;
 
 export type ChangeValues = 1 | 5 | 10 | 100;
 
