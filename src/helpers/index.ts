@@ -6,45 +6,62 @@ import type {
 import type { FoodInfo, FoodResponse } from '@interfaces';
 import type { RootState } from '@store';
 
+/** FoodData Central nutrient IDs (values are per 100 g). */
+export const NUTRIENT_IDS = {
+  energy: 1008,
+  carbohydrate: 1005,
+  sugars: 2000,
+  protein: 1003,
+  fat: 1004,
+  fiber: 1079,
+} as const;
+
+export function getNutrient(food: FoodResponse, nutrientId: number) {
+  return food.foodNutrients.find(
+    (nutrient) => nutrient.nutrientId === nutrientId,
+  );
+}
+
 export function foodInfoFactory(
   storeData: RootState,
   data: FoodResponse,
   inputValue: number,
 ) {
+  const amount = (nutrientId: number) =>
+    ((getNutrient(data, nutrientId)?.value ?? 0) * inputValue) / 100;
+
   const foodInfo: FoodInfo = {
     id: storeData.sum.id,
     food: [
       { name: 'Name', value: data.description },
       {
         name: 'Energy',
-        value: Number(
-          ((data.foodNutrients[3].value * inputValue) / 100).toFixed(0),
-        ),
+        value: Number(amount(NUTRIENT_IDS.energy).toFixed(0)),
         unit: 'kcal',
       },
       {
         name: 'Carbohydrate',
-        value: ((data.foodNutrients[2].value * inputValue) / 100).toFixed(2),
+        value: amount(NUTRIENT_IDS.carbohydrate).toFixed(2),
         unit: 'g',
       },
       {
         name: 'of which sugars',
-        value: ((data.foodNutrients[8].value * inputValue) / 100).toFixed(2),
+        value: amount(NUTRIENT_IDS.sugars).toFixed(2),
         unit: 'g',
       },
       {
         name: 'Protein',
-        value: ((data.foodNutrients[0].value * inputValue) / 100).toFixed(2),
+        value: amount(NUTRIENT_IDS.protein).toFixed(2),
         unit: 'g',
       },
       {
         name: 'Fat',
-        value: ((data.foodNutrients[1].value * inputValue) / 100).toFixed(2),
+        value: amount(NUTRIENT_IDS.fat).toFixed(2),
         unit: 'g',
       },
       {
         name: 'Fiber',
-        value: ((data.foodNutrients[9].value * inputValue) / 100).toFixed(2),
+        value: amount(NUTRIENT_IDS.fiber).toFixed(2),
         unit: 'g',
       },
       {
@@ -68,53 +85,23 @@ export function isLengthZero(foods: FoodResponse[]) {
   return false;
 }
 
-export function handleLastFood(
-  lastFoodName: string,
-  lastFoodList: string,
-  setInputValue: SetStateActionString,
-  setFoods: SetStateActionFoodsResponse,
-) {
-  const lastFoodListCleaned = JSON.parse(lastFoodList) as FoodResponse[];
-  if (lastFoodListCleaned.length === 0) {
-    setInputValue(lastFoodName);
-    return;
+/** The last submitted search, restored when the home page opens. */
+export function readLastSearch(): { query: string; foods: FoodResponse[] } {
+  const query = localStorage.getItem('lastFoodName') ?? '';
+  const foodList = localStorage.getItem('lastFoodList');
+  try {
+    return {
+      query,
+      foods: foodList ? (JSON.parse(foodList) as FoodResponse[]) : [],
+    };
+  } catch {
+    return { query, foods: [] };
   }
-  setInputValue(lastFoodName);
-  setFoods(lastFoodListCleaned);
 }
 
-export function handleCachedData(
-  setInputValue: SetStateActionString,
-  setFoods: SetStateActionFoodsResponse,
-) {
-  const lastFoodName = localStorage.getItem('lastFoodName');
-  const lastFoodList = localStorage.getItem('lastFoodList');
-  if (lastFoodName && lastFoodList) {
-    handleLastFood(lastFoodName, lastFoodList, setInputValue, setFoods);
-  }
-}
 export function handleSetFoods(inputValue: string, food: FoodResponse[]) {
   localStorage.setItem('lastFoodName', inputValue);
   localStorage.setItem('lastFoodList', JSON.stringify(food));
-}
-
-export function handleError(
-  errorMessage: string,
-  setErrorMessage: SetStateActionString,
-  setIsClicked: SetStateActionBoolean,
-) {
-  setErrorMessage(errorMessage);
-  setIsClicked(false);
-  return;
-}
-
-export function handleLoaded(
-  food: FoodResponse[],
-  setIsClicked: SetStateActionBoolean,
-  setFoods: SetStateActionFoodsResponse,
-) {
-  setFoods(food);
-  setIsClicked(false);
 }
 
 export function handleModal(

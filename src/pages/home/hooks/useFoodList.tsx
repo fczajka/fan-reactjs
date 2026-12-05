@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Status } from '@types';
-import type { FoodResponse, InitialFoodResponse } from '@interfaces';
-import { API_KEY, API_URL } from './constants';
+import type { FoodResponse, FoodSearchResponse } from '@interfaces';
 import { validateInput } from '@helpers';
 
 interface FoodListState {
@@ -31,13 +30,20 @@ function readCachedFoods(food: string) {
     : null;
 }
 
+const GENERIC_ERROR = 'Something went wrong';
+
+class SearchError extends Error {}
+
 async function fetchFoods(food: string, signal: AbortSignal) {
-  const response = await fetch(
-    `${API_URL}/fdc/v1/foods/search?query=${food}&dataType=Survey%20%28FNDDS%29&pageSize=10&pageNumber=1&sortBy=dataType.keyword&api_key=${API_KEY}`,
-    { signal },
-  );
-  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
-  const data = (await response.json()) as InitialFoodResponse;
+  const query = encodeURIComponent(food.trim().toLowerCase());
+  const response = await fetch(`/api/search?query=${query}`, { signal });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as {
+      error?: string;
+    };
+    throw new SearchError(body.error ?? GENERIC_ERROR);
+  }
+  const data = (await response.json()) as FoodSearchResponse;
   return data.foods;
 }
 
@@ -69,12 +75,13 @@ export default function useFoodList(food: string) {
           setFetched({ query: food, foods, errorMessage: '' });
         }
       },
-      () => {
+      (error: unknown) => {
         if (!controller.signal.aborted) {
           setFetched({
             query: food,
             foods: NO_FOODS,
-            errorMessage: 'Something went wrong',
+            errorMessage:
+              error instanceof SearchError ? error.message : GENERIC_ERROR,
           });
         }
       },

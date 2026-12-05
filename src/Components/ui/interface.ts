@@ -1,6 +1,6 @@
 import type { ButtonTypes } from '@enums';
 import type { ButtonChildren } from '@types';
-import type { ButtonHTMLAttributes, JSX } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ButtonChildren;
@@ -12,5 +12,5 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export interface JSXChildren {
-  children: JSX.Element[];
+  children: ReactNode;
 }

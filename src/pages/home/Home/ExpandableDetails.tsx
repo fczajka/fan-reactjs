@@ -4,13 +4,13 @@ import type { ExpandableDetailsProps } from './interface';
 import IsOpenContext from '@IsOpen';
 import { Button } from '@ui';
 import { ButtonTypes } from '@enums';
-import { foodInfoFactory } from '@helpers';
+import { foodInfoFactory, getNutrient } from '@helpers';
 import { ADD_FOOD } from '@storeSlices';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@store';
 import type { FoodInfo } from '@interfaces';
 import { useAppDispatch } from '@storeHooks';
-import { mainNutrientsIds } from './constants';
+import { mainNutrientIds } from './constants';
 import { motion } from 'motion/react';
 import { getNutrientDisplayName } from './utils';
 
@@ -32,8 +32,9 @@ function ExpandableDetails({ food, expandedId }: ExpandableDetailsProps) {
       className='text-xs sm:text-sm lg:text-base overflow-hidden'
     >
       <ul className='grid grid-cols-2 gap-4 my-4'>
-        {food.foodNutrients
-          .filter((_, index) => mainNutrientsIds.includes(index))
+        {mainNutrientIds
+          .map((nutrientId) => getNutrient(food, nutrientId))
+          .filter((nutrient) => nutrient !== undefined)
           .map((nutrient) => (
             <li
               key={nutrient.nutrientId}

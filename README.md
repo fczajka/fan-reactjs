@@ -17,7 +17,7 @@
 
 ## Demo
 
-> Working live demo is [_here_](https://www.foodandnutrients.info/).
+> The previous live demo (foodandnutrients.info) is offline. The app is being redeployed on Vercel.
 
 ## Site
 
@@ -59,9 +59,21 @@ $ cd fan-reactjs
 $ npm install
 ```
 
+The app gets its data from the [FoodData Central API](https://fdc.nal.usda.gov/api-guide). [Get a free API key](https://fdc.nal.usda.gov/api-key-signup) and put it in a `.env.local` file in the project root:
+
+```
+FDC_API_KEY=your-key
+```
+
+The key is only used by the `/api/search` proxy (`api/search.ts`), so it never reaches the browser.
+
 ## Usage
 
-Once you complete the setup, run `npm run dev` to start the application (Node.js 22.22 or newer is required). You will then be able to access it at localhost:5173. After doing so, you are good to go.
+Once you complete the setup, run `npm run dev` to start the application (Node.js 22.22 or newer is required). You will then be able to access it at localhost:5173. After doing so, you are good to go. `npm run build` followed by `npm run preview` serves the production build, including the API proxy.
+
+## Deployment
+
+The app is set up for [Vercel](https://vercel.com): import the GitHub repository there, add `FDC_API_KEY` under Project Settings, Environment Variables, and deploy. `vercel.json` sends every non-API route to the single-page app, and `api/search.ts` runs as a Vercel Function whose responses are cached on Vercel's CDN.
 
 ## Project Status
 

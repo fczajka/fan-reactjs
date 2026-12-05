@@ -1,3 +1,5 @@
+import { NUTRIENT_IDS } from '@helpers';
+
 export const delays: string[] = [
   '[animation-delay:0.1s]',
   '[animation-delay:0.2s]',
@@ -17,4 +19,11 @@ export const clearFormText = 'Clear Form';
 export const clearText = 'Clear';
 export const checkText = 'Check';
 
-export const mainNutrientsIds: number[] = [0, 1, 2, 3, 8, 9];
+export const mainNutrientIds: number[] = [
+  NUTRIENT_IDS.energy,
+  NUTRIENT_IDS.carbohydrate,
+  NUTRIENT_IDS.sugars,
+  NUTRIENT_IDS.protein,
+  NUTRIENT_IDS.fat,
+  NUTRIENT_IDS.fiber,
+];
