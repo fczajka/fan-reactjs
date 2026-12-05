@@ -1,4 +1,3 @@
-/// <reference types="vitest/config" />
 import {
   defineConfig,
   loadEnv,
@@ -6,6 +5,7 @@ import {
   type Logger,
   type Plugin,
 } from 'vite';
+import { configDefaults } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { GET as getFood } from './api/food.ts';
@@ -67,6 +67,8 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: 'jsdom',
+      // Claude Code worktrees hold copies of the project.
+      exclude: [...configDefaults.exclude, '.claude/**'],
       setupFiles: ['./src/test/setup.ts'],
       restoreMocks: true,
       unstubGlobals: true,
