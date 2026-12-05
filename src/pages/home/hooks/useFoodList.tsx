@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Status } from '@types';
 import type { FoodResponse, FoodSearchResponse } from '@interfaces';
-import { validateInput } from '@helpers';
+import { readSearchCache, validateInput, writeSearchCache } from '@helpers';
 
 interface FoodListState {
   food: FoodResponse[];
@@ -24,13 +24,6 @@ function getValidationError(food: string) {
   if (!validateInput(food)) return 'Only letters and spaces are allowed';
   if (food.length < 3) return 'Enter at least 3 characters';
   return null;
-}
-
-function readCachedFoods(food: string) {
-  const foodFromStorage = localStorage.getItem(food);
-  return foodFromStorage
-    ? (JSON.parse(foodFromStorage) as FoodResponse[])
-    : null;
 }
 
 const GENERIC_ERROR = 'Something went wrong';
@@ -61,7 +54,7 @@ function toState(foods: FoodResponse[], errorMessage = ''): FoodListState {
 export default function useFoodList(food: string) {
   const validationError = getValidationError(food);
   const cachedFoods = useMemo(
-    () => (validationError ? null : readCachedFoods(food)),
+    () => (validationError ? null : readSearchCache(food)),
     [food, validationError],
   );
   const [fetched, setFetched] = useState<FetchedFoods | null>(null);
@@ -75,7 +68,7 @@ export default function useFoodList(food: string) {
     const timer = setTimeout(() => {
       fetchFoods(food, controller.signal).then(
         (foods) => {
-          localStorage.setItem(food, JSON.stringify(foods));
+          writeSearchCache(food, foods);
           if (!controller.signal.aborted) {
             setFetched({ query: food, foods, errorMessage: '' });
           }

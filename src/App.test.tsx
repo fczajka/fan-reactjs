@@ -285,6 +285,29 @@ describe('details page', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('loads portions for results cached by an older version', async () => {
+    const oldBanana = { ...banana, portions: undefined };
+    const fetchMock = mockApi({
+      searches: { banana: [oldBanana] },
+      foods: [banana],
+    });
+    const { user } = renderApp();
+
+    await searchFor(user, 'banana');
+    await user.click(
+      await screen.findByRole('button', { name: 'Show Banana, raw details' }),
+    );
+    await user.click(screen.getByRole('link', { name: 'View details' }));
+
+    expect(
+      await screen.findByRole('button', { name: '1 banana (126 g)' }),
+    ).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/food?id=2709224',
+      expect.anything(),
+    );
+  });
+
   it('shows "Food not found" for an unknown id', async () => {
     mockApi({ foods: [] });
     renderApp('/food/99999999');

@@ -2,6 +2,11 @@ import type { SetStateActionFoodsResponse, SetStateActionString } from '@types';
 import type { FoodResponse } from '@interfaces';
 
 export { displayFoodName } from './foodName';
+export {
+  readSearchCache,
+  removeLegacyStorage,
+  writeSearchCache,
+} from './searchCache';
 
 export function validateInput(food: string) {
   return /^[A-Za-z\s]*$/.test(food);

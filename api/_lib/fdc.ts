@@ -49,9 +49,11 @@ export function toPortions(
     .map(({ label, grams }) => ({ label, grams }));
 }
 
-// Cache successful responses on Vercel's CDN for a day; the data changes rarely.
+// Cache successful responses on Vercel's CDN for a day (the data changes
+// rarely, and each deploy clears it), but only briefly in browsers, so a new
+// release reaches everyone within minutes.
 const CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=3600',
+  'Cache-Control': 'public, max-age=300',
   'CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
 };
 

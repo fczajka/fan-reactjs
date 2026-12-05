@@ -35,7 +35,12 @@ export default function useFood(
   knownFood: FoodResponse | null,
 ): FoodState {
   const [fetched, setFetched] = useState<FetchedFood | null>(null);
-  const known = knownFood !== null && knownFood.fdcId === id;
+  // Foods from results cached by older versions have no portions: load
+  // those fresh so the page can offer household measures.
+  const known =
+    knownFood !== null &&
+    knownFood.fdcId === id &&
+    knownFood.portions !== undefined;
   const shouldFetch = id !== null && !known;
 
   useEffect(() => {
