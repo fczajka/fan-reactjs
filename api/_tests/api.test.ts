@@ -34,7 +34,7 @@ describe('GET /api/search', () => {
     expect(JSON.parse(init?.body as string)).toMatchObject({
       query: 'banana',
       dataType: ['Survey (FNDDS)'],
-      pageSize: 10,
+      pageSize: 200,
     });
   });
 

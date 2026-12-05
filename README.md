@@ -47,7 +47,7 @@
 ## Features
 
 -   Get helpful information about your favorite food in a few seconds
--   Receive ten foods that best match your query
+-   Receive ten foods that best match your query, with basic foods ("Milk, whole", "Rice, cooked") ahead of dishes that only mention them
 -   Every query is cached, locally
 -   Every food has its own link (`/food/<id>`) that can be shared or bookmarked
 -   A calculator sums up the nutrients of the foods you add, and remembers them

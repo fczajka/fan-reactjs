@@ -2,6 +2,11 @@
 // Proxies the FoodData Central search so the API key stays on the server.
 // Also served by the Vite dev/preview server (see vite.config.ts).
 import { errorResponse, fetchFdc, json, type Food } from './_lib/fdc.js';
+import { rankFoods } from './_lib/rank.js';
+
+/** FoodData Central's maximum page size. Basic foods can rank past #100. */
+const CANDIDATES = 200;
+const RESULTS = 10;
 
 const QUERY_PATTERN = /^[A-Za-z\s]{3,64}$/;
 
@@ -29,15 +34,15 @@ export async function GET(request: Request): Promise<Response> {
     body: JSON.stringify({
       query,
       dataType: ['Survey (FNDDS)'],
-      pageSize: 10,
+      pageSize: CANDIDATES,
       pageNumber: 1,
-      sortBy: 'dataType.keyword',
     }),
   });
   if ('error' in upstream) return upstream.error;
 
   const data = (await upstream.json()) as { foods?: FdcSearchFood[] };
-  const foods: Food[] = (data.foods ?? []).map((food) => ({
+  const ranked = rankFoods(query, data.foods ?? []).slice(0, RESULTS);
+  const foods: Food[] = ranked.map((food) => ({
     fdcId: food.fdcId,
     description: food.description,
     foodNutrients: (food.foodNutrients ?? []).map((nutrient) => ({
