@@ -26,9 +26,10 @@ function normalize(text: string) {
 const QUALIFIER_SCORES: [RegExp, number][] = [
   // "NS as to type" and the like: a not-specified, generic variant.
   [/\bNS as to\b/, 5],
-  [/\braw\b/i, 15],
+  // "Egg, whole, raw", but not "fried, from raw" (cooked starting raw).
+  [/(?<!\bfrom )\braw\b/i, 15],
   [/\bplain\b/i, 10],
-  [/\bcooked\b/i, 8],
+  [/(?<!pre-)\bcooked\b/i, 8],
   // "Milk, whole", but not "whole grain" or "whole wheat".
   [/\bwhole\b(?! (grain|wheat))/i, 5],
   [/\bboiled\b/i, 5],

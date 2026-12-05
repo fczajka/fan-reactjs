@@ -109,6 +109,28 @@ describe('rankFoods', () => {
     expect(rankFoods('kiwi', foods)[0]).toBe(foods[0]);
   });
 
+  it('does not count "pre-cooked" as plain cooked', () => {
+    expect(
+      scoreDescription('chicken breast', 'Chicken breast, from pre-cooked'),
+    ).toBeLessThan(
+      scoreDescription('chicken breast', 'Chicken breast, cooked'),
+    );
+  });
+
+  it('does not treat "from raw" (cooked from raw) as a raw food', () => {
+    expect(
+      scoreDescription(
+        'chicken breast',
+        'Chicken breast, fried, coated, skin / coating eaten, from raw',
+      ),
+    ).toBeLessThan(
+      scoreDescription(
+        'chicken breast',
+        'Chicken breast, rotisserie, skin not eaten',
+      ),
+    );
+  });
+
   it('matches singular and plural forms', () => {
     expect(scoreDescription('tomatoes', 'Tomato, raw')).toBe(
       scoreDescription('tomato', 'Tomatoes, raw'),
