@@ -2,9 +2,12 @@ import type { SetStateActionFoodsResponse, SetStateActionString } from '@types';
 import type { FoodResponse } from '@interfaces';
 
 export { displayFoodName } from './foodName';
+import { setItemMakingRoom } from './searchCache';
+
 export {
   readSearchCache,
   removeLegacyStorage,
+  setItemMakingRoom,
   writeSearchCache,
 } from './searchCache';
 
@@ -27,8 +30,8 @@ export function readLastSearch(): { query: string; foods: FoodResponse[] } {
 }
 
 export function handleSetFoods(inputValue: string, food: FoodResponse[]) {
-  localStorage.setItem('lastFoodName', inputValue);
-  localStorage.setItem('lastFoodList', JSON.stringify(food));
+  setItemMakingRoom('lastFoodName', inputValue);
+  setItemMakingRoom('lastFoodList', JSON.stringify(food));
 }
 
 export function handleClearInput(
@@ -37,8 +40,8 @@ export function handleClearInput(
 ) {
   setFoods([]);
   setInputValue('');
-  localStorage.setItem('lastFoodName', '');
-  localStorage.setItem('lastFoodList', '');
+  setItemMakingRoom('lastFoodName', '');
+  setItemMakingRoom('lastFoodList', '');
 }
 
 const RECENT_SEARCHES_KEY = 'recentSearches';
@@ -67,5 +70,5 @@ export function addRecentSearch(recent: string[], query: string) {
 }
 
 export function saveRecentSearches(recent: string[]) {
-  localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(recent));
+  setItemMakingRoom(RECENT_SEARCHES_KEY, JSON.stringify(recent));
 }

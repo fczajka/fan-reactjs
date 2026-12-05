@@ -5,6 +5,7 @@ import {
   type NutrientKey,
 } from '@nutrients';
 import type { CalculatorFood, CalculatorState } from './slices/calculator';
+import { setItemMakingRoom } from '../helpers/searchCache';
 
 export const STORAGE_KEY = 'calculator';
 /** Where redux-persist kept the calculator before this format existed. */
@@ -124,6 +125,8 @@ export function saveCalculatorState(
   state: CalculatorState,
   storage: Storage = localStorage,
 ) {
-  storage.setItem(STORAGE_KEY, JSON.stringify(state));
-  storage.removeItem(LEGACY_STORAGE_KEY);
+  // Saved searches make room if storage is full; the calculator matters more.
+  if (setItemMakingRoom(STORAGE_KEY, JSON.stringify(state), storage)) {
+    storage.removeItem(LEGACY_STORAGE_KEY);
+  }
 }
