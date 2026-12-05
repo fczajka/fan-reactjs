@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
+import { DATA_VERSION } from '@helpers';
 import { mockApi, renderApp } from './test/renderApp';
 import { banana, bananaChips, makeFood, requestUrl } from './test/fixtures';
 
@@ -254,7 +255,7 @@ describe('details page', () => {
       await screen.findByRole('heading', { name: 'Banana, raw', level: 2 }),
     ).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/food?id=2709224',
+      `/api/food?id=2709224&v=${DATA_VERSION}`,
       expect.anything(),
     );
     const energyRow = screen.getByRole('row', { name: /Energy/ });
@@ -303,7 +304,7 @@ describe('details page', () => {
       await screen.findByRole('button', { name: '1 banana (126 g)' }),
     ).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/food?id=2709224',
+      `/api/food?id=2709224&v=${DATA_VERSION}`,
       expect.anything(),
     );
   });

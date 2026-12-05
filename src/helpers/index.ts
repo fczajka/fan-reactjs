@@ -5,6 +5,7 @@ export { displayFoodName } from './foodName';
 import { setItemMakingRoom } from './searchCache';
 
 export {
+  DATA_VERSION,
   readSearchCache,
   removeLegacyStorage,
   setItemMakingRoom,

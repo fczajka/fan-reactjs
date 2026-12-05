@@ -68,9 +68,9 @@ describe('search cache', () => {
     writeSearchCache('date', [banana], 4, storage);
 
     expect(storage.keys().sort()).toEqual([
-      'search:v3:banana',
-      'search:v3:cherry',
-      'search:v3:date',
+      'search:v4:banana',
+      'search:v4:cherry',
+      'search:v4:date',
     ]);
     expect(readSearchCache('date', storage)).toEqual([banana]);
   });
@@ -111,7 +111,7 @@ describe('search cache', () => {
     saveCalculatorState(calculator, storage);
 
     expect(loadCalculatorState(storage)).toEqual(calculator);
-    expect(storage.keys()).not.toContain('search:v3:apple');
+    expect(storage.keys()).not.toContain('search:v4:apple');
   });
 });
 
@@ -123,12 +123,13 @@ describe('removeLegacyStorage', () => {
       lastFoodName: 'banana',
       lastFoodList: '[]',
       'persist:root': '{}',
-      'search:v3:banana': '{}',
+      'search:v4:banana': '{}',
     };
     for (const [key, value] of Object.entries(kept)) {
       localStorage.setItem(key, value);
     }
     localStorage.setItem('search:v2:banana', '{}');
+    localStorage.setItem('search:v3:banana', '{}');
     localStorage.setItem('banana', '[]');
     localStorage.setItem('chicken breast', '[]');
     localStorage.setItem('modal', 'true');

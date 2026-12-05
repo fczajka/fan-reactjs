@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Status } from '@types';
 import type { FoodResponse, FoodSearchResponse } from '@interfaces';
-import { readSearchCache, validateInput, writeSearchCache } from '@helpers';
+import {
+  DATA_VERSION,
+  readSearchCache,
+  validateInput,
+  writeSearchCache,
+} from '@helpers';
 
 interface FoodListState {
   food: FoodResponse[];
@@ -32,7 +37,9 @@ class SearchError extends Error {}
 
 async function fetchFoods(food: string, signal: AbortSignal) {
   const query = encodeURIComponent(food.trim().toLowerCase());
-  const response = await fetch(`/api/search?query=${query}`, { signal });
+  const response = await fetch(`/api/search?query=${query}&v=${DATA_VERSION}`, {
+    signal,
+  });
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as {
       error?: string;

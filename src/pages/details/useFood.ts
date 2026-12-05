@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FoodResponse } from '@interfaces';
+import { DATA_VERSION } from '@helpers';
 
 type FoodState =
   | { status: 'loading' }
@@ -13,7 +14,9 @@ interface FetchedFood {
 }
 
 async function fetchFood(id: number, signal: AbortSignal): Promise<FoodState> {
-  const response = await fetch(`/api/food?id=${id}`, { signal });
+  const response = await fetch(`/api/food?id=${id}&v=${DATA_VERSION}`, {
+    signal,
+  });
   if (response.status === 404) return { status: 'not-found' };
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as {

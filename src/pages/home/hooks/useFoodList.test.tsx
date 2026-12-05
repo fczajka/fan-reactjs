@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useFoodList, { SEARCH_DEBOUNCE_MS } from './useFoodList';
+import { DATA_VERSION } from '@helpers';
 import { banana, jsonResponse } from '../../../test/fixtures';
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -42,7 +43,9 @@ describe('useFoodList', () => {
 
     await settle(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/search?query=banana');
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      `/api/search?query=banana&v=${DATA_VERSION}`,
+    );
     expect(result.current).toMatchObject({
       status: 'loaded',
       isLoading: false,

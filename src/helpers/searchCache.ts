@@ -1,10 +1,19 @@
 import type { FoodResponse } from '@interfaces';
 
-// Saved searches never expire: FoodData Central changes rarely. Bump the
-// version when the shape, ranking or nutrients of search results change, so
-// returning visitors get fresh results instead of what an older release
-// saved. v3: only the 6 nutrients the app shows (about 8 times smaller).
-const PREFIX = 'search:v3:';
+/**
+ * Version of the data the API returns. Bump it when the shape, ranking or
+ * nutrients of the results change. It is part of the saved-search keys and
+ * of the API URLs (`?v=4`), so returning visitors never reuse results saved
+ * by an older release, neither from localStorage nor from the browser's
+ * HTTP cache.
+ *
+ * v3: only the 6 nutrients the app shows. v4: versioned API URLs, so
+ * responses the browser cached before v3 can't end up in the new cache.
+ */
+export const DATA_VERSION = 4;
+
+// Saved searches never expire: FoodData Central changes rarely.
+const PREFIX = `search:v${DATA_VERSION}:`;
 
 /** localStorage keys the app uses for other things. */
 const APP_KEYS = new Set([
