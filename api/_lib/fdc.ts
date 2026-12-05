@@ -23,6 +23,17 @@ export interface Food {
   portions: Portion[];
 }
 
+/**
+ * The nutrients the app shows (src/data/Nutrients.ts): energy, carbohydrate,
+ * sugars, protein, fat and fiber. FoodData Central sends about 65 per food;
+ * only these are passed on, which makes responses and the browser's saved
+ * searches about 8 times smaller. Showing another nutrient means adding its
+ * id here and bumping the search cache version in src/helpers/searchCache.ts.
+ */
+export const USED_NUTRIENT_IDS: ReadonlySet<number> = new Set([
+  1008, 1005, 2000, 1003, 1004, 1079,
+]);
+
 const MAX_PORTIONS = 6;
 // Entries that are not measures a person would pick.
 const NOT_A_PORTION = /^(quantity not specified|guideline amount)/i;

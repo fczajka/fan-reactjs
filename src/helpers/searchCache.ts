@@ -1,9 +1,10 @@
 import type { FoodResponse } from '@interfaces';
 
 // Saved searches never expire: FoodData Central changes rarely. Bump the
-// version when the shape or ranking of search results changes, so returning
-// visitors get fresh results instead of what an older release saved.
-const PREFIX = 'search:v2:';
+// version when the shape, ranking or nutrients of search results change, so
+// returning visitors get fresh results instead of what an older release
+// saved. v3: only the 6 nutrients the app shows (about 8 times smaller).
+const PREFIX = 'search:v3:';
 
 /** localStorage keys the app uses for other things. */
 const APP_KEYS = new Set([
@@ -108,12 +109,19 @@ export function writeSearchCache(
 }
 
 /**
- * Removes what older versions stored: search results under the bare query
- * ("banana"), and the closed-popup flag ("modal").
+ * Removes what older versions stored: saved searches from older cache
+ * versions ("search:v2:banana") or under the bare query ("banana"), and the
+ * closed-popup flag ("modal").
  */
 export function removeLegacyStorage(storage: Storage = localStorage) {
   for (const key of storageKeys(storage)) {
-    if (APP_KEYS.has(key) || key.startsWith('search:')) continue;
-    if (key === 'modal' || /^[A-Za-z\s]+$/.test(key)) storage.removeItem(key);
+    if (APP_KEYS.has(key) || key.startsWith(PREFIX)) continue;
+    if (
+      key.startsWith('search:') ||
+      key === 'modal' ||
+      /^[A-Za-z\s]+$/.test(key)
+    ) {
+      storage.removeItem(key);
+    }
   }
 }

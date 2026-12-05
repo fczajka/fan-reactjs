@@ -2,6 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET as search } from '../search.ts';
 import { GET as getFood } from '../food.ts';
+import { USED_NUTRIENT_IDS } from '../_lib/fdc.ts';
+import { NUTRIENTS } from '../../src/data/Nutrients.ts';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -38,7 +40,7 @@ describe('GET /api/search', () => {
     });
   });
 
-  it('returns only the fields the app uses, cacheable on the CDN', async () => {
+  it('returns only the fields and nutrients the app uses, cacheable on the CDN', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse({
         totalHits: 1,
@@ -64,6 +66,12 @@ describe('GET /api/search', () => {
                 unitName: 'KCAL',
                 value: 97,
                 rank: 300,
+              },
+              {
+                nutrientId: 1087,
+                nutrientName: 'Calcium, Ca',
+                unitName: 'MG',
+                value: 5,
               },
             ],
           },
@@ -143,6 +151,10 @@ describe('GET /api/food', () => {
             amount: 61,
           },
           { nutrient: { id: 1003, name: 'Protein', unitName: 'g' } },
+          {
+            nutrient: { id: 1162, name: 'Vitamin C', unitName: 'mg' },
+            amount: 4.6,
+          },
           { type: 'FoodNutrient' },
         ],
         foodPortions: [
@@ -201,4 +213,12 @@ describe('GET /api/food', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     },
   );
+});
+
+describe('nutrients passed on by the API', () => {
+  it('are exactly the ones the app shows', () => {
+    expect([...USED_NUTRIENT_IDS].sort()).toEqual(
+      NUTRIENTS.map(({ id }) => id).sort(),
+    );
+  });
 });

@@ -5,6 +5,7 @@ import {
   fetchFdc,
   json,
   toPortions,
+  USED_NUTRIENT_IDS,
   type Food,
 } from './_lib/fdc.js';
 
@@ -38,7 +39,7 @@ export async function GET(request: Request): Promise<Response> {
     fdcId: data.fdcId,
     description: data.description,
     foodNutrients: (data.foodNutrients ?? []).flatMap(({ nutrient, amount }) =>
-      nutrient && amount !== undefined
+      nutrient && amount !== undefined && USED_NUTRIENT_IDS.has(nutrient.id)
         ? [
             {
               nutrientId: nutrient.id,

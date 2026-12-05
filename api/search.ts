@@ -6,6 +6,7 @@ import {
   fetchFdc,
   json,
   toPortions,
+  USED_NUTRIENT_IDS,
   type Food,
 } from './_lib/fdc.js';
 import { rankFoods } from './_lib/rank.js';
@@ -56,12 +57,14 @@ export async function GET(request: Request): Promise<Response> {
   const foods: Food[] = ranked.map((food) => ({
     fdcId: food.fdcId,
     description: food.description,
-    foodNutrients: (food.foodNutrients ?? []).map((nutrient) => ({
-      nutrientId: nutrient.nutrientId,
-      nutrientName: nutrient.nutrientName,
-      unitName: nutrient.unitName,
-      value: nutrient.value,
-    })),
+    foodNutrients: (food.foodNutrients ?? [])
+      .filter((nutrient) => USED_NUTRIENT_IDS.has(nutrient.nutrientId))
+      .map((nutrient) => ({
+        nutrientId: nutrient.nutrientId,
+        nutrientName: nutrient.nutrientName,
+        unitName: nutrient.unitName,
+        value: nutrient.value,
+      })),
     portions: toPortions(
       (food.foodMeasures ?? []).map((measure) => ({
         label: measure.disseminationText,
