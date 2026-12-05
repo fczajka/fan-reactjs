@@ -17,7 +17,7 @@
 
 ## Demo
 
-> The previous live demo (foodandnutrients.info) is offline. The app is being redeployed on Vercel.
+> Working live demo is [_here_](https://fan-reactjs.vercel.app/).
 
 ## Site
 
