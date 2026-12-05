@@ -1,5 +1,5 @@
-import { Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
+import { Routes, Route, useLocation } from 'react-router';
+import { AnimatePresence } from 'motion/react';
 import Layout from '../Layout';
 import Details from '@details';
 import Home from '@home';

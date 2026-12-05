@@ -1,4 +1,4 @@
-import { useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'motion/react';
 import Result from './Result';
 import Loader from './Loader';
 import type { ResultsProps } from './interface';
@@ -7,11 +7,11 @@ import { delays } from './constants';
 import type { FoodResponse } from '@interfaces';
 import { useState } from 'react';
 
-function Results({ foods, counter, isClicked }: ResultsProps) {
+function Results({ foods, isLoading, isClicked }: ResultsProps) {
   const shouldReduceMotion = useReducedMotion();
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
-  if (displayLoadingCircle({ counter, isClicked, shouldReduceMotion }))
+  if (displayLoadingCircle({ isLoading, isClicked, shouldReduceMotion }))
     return <Loader />;
 
   return (

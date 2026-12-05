@@ -1,29 +1,23 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReactElementChildren } from './interface';
-import type { MutableRef } from '@types';
 
 function Logic({ children }: ReactElementChildren) {
-  const elRef: MutableRef = useRef(null);
-  if (!elRef.current) {
-    elRef.current = document.createElement('div');
-  }
+  const [el] = useState(() => document.createElement('div'));
 
   useEffect(() => {
     const modalRoot = document.getElementById('modal');
-    if (!modalRoot || !elRef.current) return;
+    if (!modalRoot) return;
 
-    modalRoot.appendChild(elRef.current);
+    modalRoot.appendChild(el);
 
     // eslint-disable-next-line consistent-return
     return () => {
-      if (elRef.current) {
-        modalRoot.removeChild(elRef.current);
-      }
+      modalRoot.removeChild(el);
     };
-  }, []);
+  }, [el]);
 
-  return createPortal(<>{children}</>, elRef.current);
+  return createPortal(<>{children}</>, el);
 }
 
 export default Logic;

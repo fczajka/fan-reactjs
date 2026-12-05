@@ -35,10 +35,13 @@
 
 ## Technologies Used
 
--   ReactJS - version 18.2.0
--   TypeScript - version 4.8.4
--   TailwindCSS - version 3.1.8
--   Redux Toolkit - version 1.8.6
+-   React - version 19
+-   TypeScript - version 6
+-   Vite - version 8
+-   TailwindCSS - version 4
+-   Redux Toolkit - version 2
+-   React Router - version 8
+-   Motion - version 15
 
 ## Features
 
@@ -58,7 +61,7 @@ $ npm install
 
 ## Usage
 
-Once you complete the setup, run `npm start` to start the application. You will then be able to access it at localhost:3000. After doing so, you are good to go.
+Once you complete the setup, run `npm run dev` to start the application (Node.js 22.22 or newer is required). You will then be able to access it at localhost:5173. After doing so, you are good to go.
 
 ## Project Status
 

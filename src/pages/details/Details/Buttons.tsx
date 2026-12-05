@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { BsCalculator } from 'react-icons/bs';
 import { RiArrowGoBackFill } from 'react-icons/ri';
 import type { ButtonsProps } from './interface';

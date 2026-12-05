@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { ExpandableDetailsProps } from './interface';
 import IsOpenContext from '@IsOpen';
 import { Button } from '@ui';
@@ -11,7 +11,7 @@ import type { RootState } from '@store';
 import type { FoodInfo } from '@interfaces';
 import { useAppDispatch } from '@storeHooks';
 import { mainNutrientsIds } from './constants';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { getNutrientDisplayName } from './utils';
 
 function ExpandableDetails({ food, expandedId }: ExpandableDetailsProps) {

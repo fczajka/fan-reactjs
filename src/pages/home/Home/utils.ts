@@ -1,11 +1,11 @@
 import type { LoadingCircleProps } from './interface';
 
 export const displayLoadingCircle = ({
-  counter,
+  isLoading,
   isClicked,
   shouldReduceMotion,
 }: LoadingCircleProps) => {
-  return counter && isClicked && !shouldReduceMotion;
+  return isLoading && isClicked && !shouldReduceMotion;
 };
 
 export const getNutrientDisplayName = (nutrientName: string): string => {

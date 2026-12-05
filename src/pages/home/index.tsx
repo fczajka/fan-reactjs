@@ -29,13 +29,13 @@ function Home() {
   }, [APIData.errorMessage, APIData.food, APIData.status, inputValue]);
 
   useEffect(() => {
-    if (APIData.counter !== 0) {
+    if (APIData.isLoading) {
       return;
     }
     if (isClicked) {
       handleAPIData();
     }
-  }, [handleAPIData, APIData.counter, isClicked]);
+  }, [handleAPIData, APIData.isLoading, isClicked]);
 
   useEffect(() => {
     handleCachedData(setInputValue, setFoods);
@@ -49,7 +49,11 @@ function Home() {
         setIsClicked={setIsClicked}
         setFoods={setFoods}
       />
-      <Results foods={foods} counter={APIData.counter} isClicked={isClicked} />
+      <Results
+        foods={foods}
+        isLoading={APIData.isLoading}
+        isClicked={isClicked}
+      />
     </Transition>
   );
 }

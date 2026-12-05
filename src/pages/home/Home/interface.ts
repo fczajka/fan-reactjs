@@ -16,12 +16,12 @@ export interface ResultProps {
 }
 export interface ResultsProps {
   foods: FoodResponse[];
-  counter: number;
+  isLoading: boolean;
   isClicked: boolean;
 }
 
 export interface LoadingCircleProps {
-  counter: number;
+  isLoading: boolean;
   isClicked: boolean;
   shouldReduceMotion: boolean | null;
 }

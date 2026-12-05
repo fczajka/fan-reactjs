@@ -1,86 +1,98 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Status } from '@types';
 import type { FoodResponse, InitialFoodResponse } from '@interfaces';
 import { API_KEY, API_URL } from './constants';
 import { validateInput } from '@helpers';
 
+interface FoodListState {
+  food: FoodResponse[];
+  status: Status;
+  errorMessage: string;
+}
+
+interface FetchedFoods {
+  query: string;
+  foods: FoodResponse[];
+  errorMessage: string;
+}
+
+const NO_FOODS: FoodResponse[] = [];
+
+function getValidationError(food: string) {
+  if (!validateInput(food)) return 'Only letters and spaces are allowed';
+  if (food.length < 3) return 'Enter at least 3 characters';
+  return null;
+}
+
+function readCachedFoods(food: string) {
+  const foodFromStorage = localStorage.getItem(food);
+  return foodFromStorage
+    ? (JSON.parse(foodFromStorage) as FoodResponse[])
+    : null;
+}
+
+async function fetchFoods(food: string, signal: AbortSignal) {
+  const response = await fetch(
+    `${API_URL}/fdc/v1/foods/search?query=${food}&dataType=Survey%20%28FNDDS%29&pageSize=10&pageNumber=1&sortBy=dataType.keyword&api_key=${API_KEY}`,
+    { signal },
+  );
+  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+  const data = (await response.json()) as InitialFoodResponse;
+  return data.foods;
+}
+
+function toState(foods: FoodResponse[], errorMessage = ''): FoodListState {
+  if (errorMessage) return { food: NO_FOODS, status: 'error', errorMessage };
+  if (foods.length === 0) {
+    return { food: NO_FOODS, status: 'error', errorMessage: 'No food found' };
+  }
+  return { food: foods, status: 'loaded', errorMessage: '' };
+}
+
 export default function useFoodList(food: string) {
-  const [foodList, setFoodList] = useState<FoodResponse[]>([]);
-  const [status, setStatus] = useState<Status>('unloaded');
-  const [errorMessage, setErrorMessage] = useState('');
-  const counter = useRef(0);
+  const validationError = getValidationError(food);
+  const cachedFoods = useMemo(
+    () => (validationError ? null : readCachedFoods(food)),
+    [food, validationError],
+  );
+  const [fetched, setFetched] = useState<FetchedFoods | null>(null);
+  const shouldFetch = !validationError && !cachedFoods;
 
   useEffect(() => {
-    if (!validateInput(food)) {
-      setStatus('error');
-      setErrorMessage('Only letters and spaces are allowed');
-      return;
-    }
-    if (food.length < 3) {
-      setStatus('error');
-      setErrorMessage('Enter at least 3 characters');
-      setFoodList([]);
-      return;
-    }
+    if (!shouldFetch) return undefined;
 
-    const foodFromStorage = localStorage.getItem(food);
+    const controller = new AbortController();
+    fetchFoods(food, controller.signal).then(
+      (foods) => {
+        localStorage.setItem(food, JSON.stringify(foods));
+        if (!controller.signal.aborted) {
+          setFetched({ query: food, foods, errorMessage: '' });
+        }
+      },
+      () => {
+        if (!controller.signal.aborted) {
+          setFetched({
+            query: food,
+            foods: NO_FOODS,
+            errorMessage: 'Something went wrong',
+          });
+        }
+      },
+    );
 
-    if (foodFromStorage) {
-      setStatus('loading');
-      const foodFromStorageCleaned = JSON.parse(
-        foodFromStorage,
-      ) as FoodResponse[];
-      if (foodFromStorageCleaned.length === 0) {
-        setFoodList([]);
-        setStatus('error');
-        setErrorMessage('No food found');
-        return;
-      }
-      setFoodList(foodFromStorageCleaned);
-      setStatus('loaded');
-    } else {
-      void requestFoodList();
-    }
+    return () => controller.abort();
+  }, [food, shouldFetch]);
 
-    async function requestFoodList() {
-      setFoodList([]);
-      setStatus('loading');
-      counter.current++;
+  let state: FoodListState;
+  if (validationError) {
+    state = { food: NO_FOODS, status: 'error', errorMessage: validationError };
+  } else if (cachedFoods) {
+    state = toState(cachedFoods);
+  } else if (fetched?.query === food) {
+    state = toState(fetched.foods, fetched.errorMessage);
+  } else {
+    state = { food: NO_FOODS, status: 'loading', errorMessage: '' };
+  }
 
-      const data = await fetch(
-        `${API_URL}/fdc/v1/foods/search?query=${food}&dataType=Survey%20%28FNDDS%29&pageSize=10&pageNumber=1&sortBy=dataType.keyword&api_key=${API_KEY}`,
-      );
-
-      if (!data.ok) {
-        setStatus('error');
-        setErrorMessage('Something went wrong');
-        counter.current--;
-        return;
-      }
-
-      const cleanedData = (await data.json()) as InitialFoodResponse;
-      const foodsFromAPI = cleanedData.foods;
-
-      localStorage.setItem(food, JSON.stringify(foodsFromAPI));
-      setFoodList(foodsFromAPI);
-
-      if (foodsFromAPI.length === 0) {
-        setStatus('error');
-        setErrorMessage('No food found');
-        counter.current--;
-        return;
-      }
-
-      setStatus('loaded');
-      counter.current--;
-    }
-  }, [food, counter]);
-  return [
-    {
-      food: foodList,
-      status: status,
-      counter: counter.current,
-      errorMessage: errorMessage,
-    },
-  ];
+  return [{ ...state, isLoading: state.status === 'loading' }];
 }
