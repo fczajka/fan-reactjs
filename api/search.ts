@@ -41,19 +41,20 @@ export async function GET(request: Request): Promise<Response> {
     );
   }
 
-  const upstreamUrl = new URL(FDC_SEARCH_URL);
-  upstreamUrl.search = new URLSearchParams({
-    query,
-    dataType: 'Survey (FNDDS)',
-    pageSize: '10',
-    pageNumber: '1',
-    sortBy: 'dataType.keyword',
-    api_key: apiKey,
-  }).toString();
-
+  // POST with a JSON body: as a GET query parameter, the "Survey (FNDDS)"
+  // data type makes FoodData Central answer with a random 400 about half the time.
   let upstream: Response;
   try {
-    upstream = await fetch(upstreamUrl, {
+    upstream = await fetch(FDC_SEARCH_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Api-Key': apiKey },
+      body: JSON.stringify({
+        query,
+        dataType: ['Survey (FNDDS)'],
+        pageSize: 10,
+        pageNumber: 1,
+        sortBy: 'dataType.keyword',
+      }),
       signal: AbortSignal.timeout(10_000),
     });
   } catch {
