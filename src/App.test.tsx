@@ -12,31 +12,92 @@ async function expectNoA11yViolations(container: HTMLElement) {
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
 
-async function searchFor(
-  user: ReturnType<typeof renderApp>['user'],
-  query: string,
-) {
+type User = ReturnType<typeof renderApp>['user'];
+
+async function searchFor(user: User, query: string) {
   await user.type(screen.getByLabelText('Food Name'), query);
   await user.click(screen.getByRole('button', { name: 'Check' }));
 }
 
+function toast() {
+  return screen
+    .getAllByRole('status')
+    .find((element) => element.hasAttribute('data-keep-dialog-open'))!;
+}
+
+function calculatorButton() {
+  return screen.getByRole('button', { name: /^Calculator/ });
+}
+
+describe('start page', () => {
+  it('explains the app and searches from an example', async () => {
+    mockApi({ searches: { banana: [banana] } });
+    const { user } = renderApp();
+
+    expect(screen.getByText(/Look up the calories/)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(
+      'FoodData Central',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'banana' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Banana, raw' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Food Name')).toHaveValue('banana');
+  });
+
+  it('remembers recent searches', async () => {
+    mockApi({ searches: { banana: [banana] } });
+    const { user } = renderApp();
+
+    await searchFor(user, 'banana');
+    await screen.findByRole('heading', { name: 'Banana, raw' });
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+
+    const recent = screen.getByRole('heading', { name: 'Recent searches' });
+    expect(recent.parentElement).toHaveTextContent('banana');
+    expect(JSON.parse(localStorage.getItem('recentSearches')!)).toEqual([
+      'banana',
+    ]);
+  });
+});
+
 describe('search', () => {
-  it('shows results with nutrients and the calculator adds them up', async () => {
+  it('shows the key numbers in each result, with readable names', async () => {
+    const yogurt = makeFood(1, 'Yogurt, NFS', { 1008: 94 });
+    mockApi({ searches: { yogurt: [yogurt] } });
+    const { user } = renderApp();
+
+    await searchFor(user, 'yogurt');
+
+    const heading = await screen.findByRole('heading', {
+      name: 'Yogurt (unspecified)',
+    });
+    const row = heading.closest('li')!;
+    expect(row).toHaveTextContent('94 kcal');
+    expect(row).toHaveTextContent('Protein 0.74 g');
+    expect(row).toHaveTextContent('per 100 grams');
+  });
+
+  it('adds to the calculator with a confirmation, a count and undo', async () => {
     mockApi({ searches: { banana: [banana, bananaChips] } });
     const { user, store } = renderApp();
 
     await searchFor(user, 'banana');
-    expect(
-      await screen.findByRole('heading', { name: 'Banana, raw' }),
-    ).toBeInTheDocument();
-
-    const toggle = screen.getByRole('button', {
-      name: 'Show Banana, raw nutrients',
+    const toggle = await screen.findByRole('button', {
+      name: 'Show Banana, raw details',
     });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(toggle).toHaveAccessibleName('Hide Banana, raw nutrients');
+
+    const panel = document.getElementById(
+      toggle.getAttribute('aria-controls')!,
+    )!;
+    expect(within(panel).getByText('Per 100 g')).toBeInTheDocument();
+    expect(within(panel).getByText('Fat')).toBeInTheDocument();
 
     await user.click(
       screen.getByRole('button', {
@@ -44,29 +105,12 @@ describe('search', () => {
       }),
     );
     expect(store.getState().calculator.foods).toHaveLength(1);
+    expect(toast()).toHaveTextContent('Added 100 g of Banana, raw');
+    expect(calculatorButton()).toHaveAccessibleName('Calculator, 1 food');
 
-    await user.click(screen.getByRole('button', { name: 'Open calculator' }));
-    const dialog = await screen.findByRole('dialog', {
-      name: 'Summed Nutrients',
-    });
-    expect(dialog).toHaveFocus();
-    expect(within(dialog).getAllByText('97 kcal')).toHaveLength(2);
-    await expectNoA11yViolations(document.body);
-
-    await user.click(
-      within(dialog).getByRole('button', {
-        name: 'Remove Banana, raw from calculator',
-      }),
-    );
-    expect(within(dialog).getByText(/No foods added yet/)).toBeInTheDocument();
-
-    await user.keyboard('{Escape}');
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-    expect(
-      screen.getByRole('button', { name: 'Open calculator' }),
-    ).toHaveFocus();
+    await user.click(within(toast()).getByRole('button', { name: 'Undo' }));
+    expect(store.getState().calculator.foods).toHaveLength(0);
+    expect(calculatorButton()).toHaveAccessibleName('Calculator');
   });
 
   it('explains when nothing matches', async () => {
@@ -96,9 +140,88 @@ describe('search', () => {
 
     await searchFor(user, 'banana');
     await user.click(
-      await screen.findByRole('button', { name: 'Show Banana, raw nutrients' }),
+      await screen.findByRole('button', { name: 'Show Banana, raw details' }),
     );
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('calculator', () => {
+  async function openWithBanana() {
+    mockApi({ searches: { banana: [banana] } });
+    const view = renderApp();
+    await searchFor(view.user, 'banana');
+    await view.user.click(
+      await screen.findByRole('button', { name: 'Show Banana, raw details' }),
+    );
+    await view.user.click(
+      screen.getByRole('button', {
+        name: 'Add to calculator: 100 g of Banana, raw',
+      }),
+    );
+    await view.user.click(calculatorButton());
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Summed Nutrients',
+    });
+    return { ...view, dialog };
+  }
+
+  it('sums foods, lets you change grams, and has no a11y violations', async () => {
+    const { user, dialog, store } = await openWithBanana();
+
+    expect(dialog).toHaveFocus();
+    expect(within(dialog).getAllByText(/97 kcal/).length).toBeGreaterThan(0);
+
+    const grams = within(dialog).getByRole('spinbutton', {
+      name: 'Grams of Banana, raw',
+    });
+    await user.clear(grams);
+    await user.type(grams, '200');
+    expect(store.getState().calculator.foods[0].grams).toBe(200);
+    expect(within(dialog).getByText('194 kcal')).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('img', { name: /^Energy from Protein/ }),
+    ).toBeInTheDocument();
+
+    await expectNoA11yViolations(document.body);
+  });
+
+  it('undoes removing a food without closing the dialog', async () => {
+    const { user, dialog, store } = await openWithBanana();
+
+    await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Remove Banana, raw from calculator',
+      }),
+    );
+    expect(within(dialog).getByText(/No foods added yet/)).toBeInTheDocument();
+
+    await user.click(within(toast()).getByRole('button', { name: 'Undo' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(store.getState().calculator.foods).toHaveLength(1);
+  });
+
+  it('undoes clearing all foods', async () => {
+    const { user, dialog, store } = await openWithBanana();
+
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Clear all foods' }),
+    );
+    expect(store.getState().calculator.foods).toHaveLength(0);
+    expect(toast()).toHaveTextContent('Cleared 1 food');
+
+    await user.click(within(toast()).getByRole('button', { name: 'Undo' }));
+    expect(store.getState().calculator.foods).toHaveLength(1);
+  });
+
+  it('closes with Escape and gives focus back to its button', async () => {
+    const { user } = await openWithBanana();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(calculatorButton()).toHaveFocus();
   });
 });
 
@@ -109,9 +232,9 @@ describe('details page', () => {
 
     await searchFor(user, 'banana');
     await user.click(
-      await screen.findByRole('button', { name: 'Show Banana, raw nutrients' }),
+      await screen.findByRole('button', { name: 'Show Banana, raw details' }),
     );
-    await user.click(screen.getByRole('link', { name: 'View Details' }));
+    await user.click(screen.getByRole('link', { name: 'View details' }));
 
     expect(
       await screen.findByRole('heading', { name: 'Banana, raw', level: 2 }),
@@ -123,7 +246,7 @@ describe('details page', () => {
     ).toBe(false);
   });
 
-  it('loads a shared link by food id and scales by grams', async () => {
+  it('loads a shared link and scales by typed grams and portions', async () => {
     const fetchMock = mockApi({ foods: [banana] });
     const { user, store, container } = renderApp('/food/2709224');
 
@@ -137,14 +260,17 @@ describe('details page', () => {
     const energyRow = screen.getByRole('row', { name: /Energy/ });
     expect(energyRow).toHaveTextContent('97');
 
-    await user.click(
-      screen.getByRole('button', { name: 'Change grams by 100' }),
-    );
-    await user.click(
-      screen.getByRole('button', { name: 'Increase grams by 100' }),
-    );
-    expect(screen.getByRole('status')).toHaveTextContent('200');
+    const portion = screen.getByRole('button', { name: '1 banana (126 g)' });
+    await user.click(portion);
+    expect(portion).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('spinbutton')).toHaveValue(126);
+    expect(energyRow).toHaveTextContent('122');
+
+    const grams = screen.getByRole('spinbutton');
+    await user.clear(grams);
+    await user.type(grams, '200');
     expect(energyRow).toHaveTextContent('194');
+    expect(portion).toHaveAttribute('aria-pressed', 'false');
 
     await user.click(
       screen.getByRole('button', {
@@ -155,6 +281,7 @@ describe('details page', () => {
       fdcId: 2709224,
       grams: 200,
     });
+    expect(toast()).toHaveTextContent('Added 200 g of Banana, raw');
     await expectNoA11yViolations(container);
   });
 
@@ -198,22 +325,5 @@ describe('routing', () => {
   it('sends the old /details address to the start page', () => {
     renderApp('/details');
     expect(screen.getByLabelText('Food Name')).toBeInTheDocument();
-  });
-});
-
-describe('data source popup', () => {
-  it('shows on a first visit, takes focus and is remembered once closed', async () => {
-    const { user } = renderApp('/', { showInfoModal: true });
-
-    const dialog = screen.getByRole('dialog', { name: 'Data source' });
-    const close = within(dialog).getByRole('button', { name: 'Close modal' });
-    expect(close).toHaveFocus();
-    expect(
-      screen.getByRole('main', { hidden: true }).parentElement,
-    ).toHaveAttribute('inert');
-
-    await user.click(close);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(localStorage.getItem('modal')).toBe('true');
   });
 });

@@ -10,10 +10,43 @@ export interface FoodNutrient {
   value: number;
 }
 
+/** A household measure, such as "1 cup" = 245 g. */
+export interface Portion {
+  label: string;
+  grams: number;
+}
+
 export interface Food {
   fdcId: number;
   description: string;
   foodNutrients: FoodNutrient[];
+  portions: Portion[];
+}
+
+const MAX_PORTIONS = 6;
+// Entries that are not measures a person would pick.
+const NOT_A_PORTION = /^(quantity not specified|guideline amount)/i;
+
+/**
+ * Turns FoodData Central measures into portions: real measures only, in
+ * FoodData Central's order, without duplicate labels.
+ */
+export function toPortions(
+  measures: { label?: string; grams?: number; order?: number }[],
+): Portion[] {
+  const seen = new Set<string>();
+  return measures
+    .filter(
+      (measure): measure is { label: string; grams: number; order?: number } =>
+        typeof measure.label === 'string' &&
+        typeof measure.grams === 'number' &&
+        measure.grams > 0 &&
+        !NOT_A_PORTION.test(measure.label),
+    )
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .filter(({ label }) => !seen.has(label) && Boolean(seen.add(label)))
+    .slice(0, MAX_PORTIONS)
+    .map(({ label, grams }) => ({ label, grams }));
 }
 
 // Cache successful responses on Vercel's CDN for a day; the data changes rarely.

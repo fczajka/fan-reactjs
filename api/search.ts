@@ -1,7 +1,13 @@
 // Vercel Function: GET /api/search?query=apple
 // Proxies the FoodData Central search so the API key stays on the server.
 // Also served by the Vite dev/preview server (see vite.config.ts).
-import { errorResponse, fetchFdc, json, type Food } from './_lib/fdc.js';
+import {
+  errorResponse,
+  fetchFdc,
+  json,
+  toPortions,
+  type Food,
+} from './_lib/fdc.js';
 import { rankFoods } from './_lib/rank.js';
 
 /** FoodData Central's maximum page size. Basic foods can rank past #100. */
@@ -14,6 +20,11 @@ interface FdcSearchFood {
   fdcId: number;
   description: string;
   foodNutrients?: Food['foodNutrients'];
+  foodMeasures?: {
+    disseminationText?: string;
+    gramWeight?: number;
+    rank?: number;
+  }[];
 }
 
 export async function GET(request: Request): Promise<Response> {
@@ -51,6 +62,13 @@ export async function GET(request: Request): Promise<Response> {
       unitName: nutrient.unitName,
       value: nutrient.value,
     })),
+    portions: toPortions(
+      (food.foodMeasures ?? []).map((measure) => ({
+        label: measure.disseminationText,
+        grams: measure.gramWeight,
+        order: measure.rank,
+      })),
+    ),
   }));
 
   return json({ foods });

@@ -1,15 +1,15 @@
-import type { FoodResponse } from '@interfaces';
+import type { FoodResponse, Portion } from '@interfaces';
 import type { NutrientAmounts } from '@nutrients';
 
 export interface ButtonsProps {
   food: FoodResponse;
   grams: number;
-  amounts: NutrientAmounts;
 }
 
-export interface GramsControlsProps {
-  inputValue: number;
-  setGrams: (inputValue: number) => void;
+export interface AmountControlsProps {
+  grams: number;
+  setGrams: (grams: number) => void;
+  portions: Portion[];
 }
 
 export interface TableProps {

@@ -49,8 +49,10 @@
 -   Get helpful information about your favorite food in a few seconds
 -   Receive ten foods that best match your query, with basic foods ("Milk, whole", "Rice, cooked") ahead of dishes that only mention them
 -   Every query is cached, locally
+-   Results show calories, protein, carbs and fat at a glance
+-   Amounts in grams or in household portions from FoodData Central ("1 banana", "1 cup")
 -   Every food has its own link (`/food/<id>`) that can be shared or bookmarked
--   A calculator sums up the nutrients of the foods you add, and remembers them
+-   A calculator sums up the foods you add, with editable amounts, undo, and the share of energy from protein, carbs and fat
 
 ## Setup
 

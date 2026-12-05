@@ -47,6 +47,16 @@ describe('GET /api/search', () => {
             fdcId: 1,
             description: 'Banana, raw',
             foodCode: 123,
+            foodMeasures: [
+              {
+                disseminationText: 'Quantity not specified',
+                gramWeight: 118,
+                rank: 3,
+              },
+              { disseminationText: '1 cup', gramWeight: 150, rank: 2 },
+              { disseminationText: '1 banana', gramWeight: 118, rank: 1 },
+              { disseminationText: '1 banana', gramWeight: 120, rank: 4 },
+            ],
             foodNutrients: [
               {
                 nutrientId: 1008,
@@ -75,6 +85,10 @@ describe('GET /api/search', () => {
               unitName: 'KCAL',
               value: 97,
             },
+          ],
+          portions: [
+            { label: '1 banana', grams: 118 },
+            { label: '1 cup', grams: 150 },
           ],
         },
       ],
@@ -131,6 +145,19 @@ describe('GET /api/food', () => {
           { nutrient: { id: 1003, name: 'Protein', unitName: 'g' } },
           { type: 'FoodNutrient' },
         ],
+        foodPortions: [
+          { portionDescription: 'Guideline amount per cup', gramWeight: 61 },
+          {
+            portionDescription: '1 medium',
+            gramWeight: 182,
+            sequenceNumber: 2,
+          },
+          {
+            portionDescription: '1 cup, sliced',
+            gramWeight: 110,
+            sequenceNumber: 1,
+          },
+        ],
       }),
     );
 
@@ -150,6 +177,10 @@ describe('GET /api/food', () => {
             unitName: 'KCAL',
             value: 61,
           },
+        ],
+        portions: [
+          { label: '1 cup, sliced', grams: 110 },
+          { label: '1 medium', grams: 182 },
         ],
       },
     });

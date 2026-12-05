@@ -1,19 +1,10 @@
-import type { ChangableValues } from '@types';
+export const addToCalculatorText = 'Add to calculator';
 
-export const changableValues: ChangableValues = [1, 5, 10, 100];
+export const goBackText = 'Back to search';
 
-export const addToCalculatorText = 'Add to Calculator';
+export const nameText = 'Nutrient';
 
-export const goBackText = 'Go Back';
+export const amountText = (grams: number) =>
+  `In ${Number.isInteger(grams) ? grams : grams.toFixed(1)} g`;
 
-export const nameText = 'Name';
-
-export const amountText = (grams: number) => `Amount per ${grams}g`;
-
-export const unitText = 'unit';
-
-export const setValueToChangeGramsText = 'Set value that changes grams:';
-
-export const decreaseGransText = 'Decrease grams';
-
-export const increaseGransText = 'Increase grams';
+export const unitText = 'Unit';

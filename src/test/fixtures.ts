@@ -28,7 +28,13 @@ export function makeFood(
   };
 }
 
-export const banana = makeFood(2709224, 'Banana, raw');
+export const banana = {
+  ...makeFood(2709224, 'Banana, raw'),
+  portions: [
+    { label: '1 banana', grams: 126 },
+    { label: '1 cup', grams: 150 },
+  ],
+};
 export const bananaChips = makeFood(2709200, 'Banana chips', {
   1008: 519,
   1004: 33.6,

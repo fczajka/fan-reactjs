@@ -1,4 +1,9 @@
-import { emptyAmounts, NUTRIENTS, type NutrientKey } from '@nutrients';
+import {
+  emptyAmounts,
+  NUTRIENTS,
+  type NutrientAmounts,
+  type NutrientKey,
+} from '@nutrients';
 import type { CalculatorFood, CalculatorState } from './slices/calculator';
 
 export const STORAGE_KEY = 'calculator';
@@ -18,26 +23,56 @@ interface LegacyFood {
   food: { name: string; value: string | number }[];
 }
 
-function isCalculatorFood(value: unknown): value is CalculatorFood {
-  if (typeof value !== 'object' || value === null) return false;
-  const food = value as Partial<CalculatorFood>;
+function isAmounts(value: unknown): value is NutrientAmounts {
   return (
-    typeof food.id === 'number' &&
-    typeof food.name === 'string' &&
-    typeof food.grams === 'number' &&
-    typeof food.amounts === 'object' &&
-    NUTRIENTS.every(({ key }) => typeof food.amounts?.[key] === 'number')
+    typeof value === 'object' &&
+    value !== null &&
+    NUTRIENTS.every(
+      ({ key }) => typeof (value as Record<string, unknown>)[key] === 'number',
+    )
   );
 }
 
-function isCalculatorState(value: unknown): value is CalculatorState {
-  if (typeof value !== 'object' || value === null) return false;
-  const state = value as Partial<CalculatorState>;
-  return (
-    typeof state.nextId === 'number' &&
-    Array.isArray(state.foods) &&
-    state.foods.every(isCalculatorFood)
-  );
+/** Values for `grams` of a food, converted to values per 100 g. */
+function toPer100g(amounts: NutrientAmounts, grams: number): NutrientAmounts {
+  if (grams <= 0) return amounts;
+  const per100g = emptyAmounts();
+  for (const { key } of NUTRIENTS) per100g[key] = (amounts[key] * 100) / grams;
+  return per100g;
+}
+
+/**
+ * Reads one saved food. Accepts the current format (`per100g`) and the
+ * previous one, which stored `amounts` for the food's grams.
+ */
+function readFood(value: unknown): CalculatorFood | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const food = value as Record<string, unknown>;
+  if (
+    typeof food.id !== 'number' ||
+    typeof food.name !== 'string' ||
+    typeof food.grams !== 'number'
+  ) {
+    return null;
+  }
+  const fdcId = typeof food.fdcId === 'number' ? food.fdcId : null;
+  const base = { id: food.id, fdcId, name: food.name, grams: food.grams };
+  if (isAmounts(food.per100g)) return { ...base, per100g: food.per100g };
+  if (isAmounts(food.amounts)) {
+    return { ...base, per100g: toPer100g(food.amounts, food.grams) };
+  }
+  return null;
+}
+
+function readState(value: unknown): CalculatorState | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const state = value as Record<string, unknown>;
+  if (typeof state.nextId !== 'number' || !Array.isArray(state.foods)) {
+    return undefined;
+  }
+  const foods = state.foods.map(readFood);
+  if (foods.some((food) => food === null)) return undefined;
+  return { nextId: state.nextId, foods: foods as CalculatorFood[] };
 }
 
 /** Converts the redux-persist format (nutrients by position) to CalculatorState. */
@@ -46,21 +81,23 @@ export function migrateLegacyState(raw: string): CalculatorState {
   const legacyFoods = JSON.parse(root.foods ?? '[]') as LegacyFood[];
 
   const foods = legacyFoods.map((legacy, index): CalculatorFood => {
-    const food: CalculatorFood = {
-      id: index,
-      fdcId: null,
-      name: '',
-      grams: 0,
-      amounts: emptyAmounts(),
-    };
-    for (const { name, value } of legacy.food) {
-      if (name === 'Name') food.name = String(value);
-      else if (name === 'Grams') food.grams = Number(value);
-      else if (name in LEGACY_NUTRIENT_NAMES) {
-        food.amounts[LEGACY_NUTRIENT_NAMES[name]] = Number(value);
+    const amounts = emptyAmounts();
+    let name = '';
+    let grams = 0;
+    for (const { name: field, value } of legacy.food) {
+      if (field === 'Name') name = String(value);
+      else if (field === 'Grams') grams = Number(value);
+      else if (field in LEGACY_NUTRIENT_NAMES) {
+        amounts[LEGACY_NUTRIENT_NAMES[field]] = Number(value);
       }
     }
-    return food;
+    return {
+      id: index,
+      fdcId: null,
+      name,
+      grams,
+      per100g: toPer100g(amounts, grams),
+    };
   });
 
   return { nextId: foods.length, foods };
@@ -72,8 +109,8 @@ export function loadCalculatorState(
   try {
     const saved = storage.getItem(STORAGE_KEY);
     if (saved) {
-      const parsed: unknown = JSON.parse(saved);
-      if (isCalculatorState(parsed)) return parsed;
+      const state = readState(JSON.parse(saved));
+      if (state) return state;
     }
     const legacy = storage.getItem(LEGACY_STORAGE_KEY);
     if (legacy) return migrateLegacyState(legacy);

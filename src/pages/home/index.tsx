@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import useFoodList from './hooks/useFoodList';
-import { handleSetFoods, readLastSearch } from '@helpers';
+import {
+  addRecentSearch,
+  handleSetFoods,
+  readLastSearch,
+  readRecentSearches,
+  saveRecentSearches,
+} from '@helpers';
+import EmptyState from './Home/EmptyState';
 import Results from './Home/Results';
 import Form from './Home/Form';
 import { Transition } from '@ui';
@@ -23,6 +30,7 @@ function Home() {
   const [searchError, setSearchError] = useState<SearchError | null>(null);
   const [completedSearch, setCompletedSearch] = useState<Search | null>(null);
   const [isClicked, setIsClicked] = useState<boolean>(false);
+  const [recentSearches, setRecentSearches] = useState(readRecentSearches);
   const [APIData] = useFoodList(inputValue);
 
   // Once a submitted search has its data, show it. Adjusting state during
@@ -36,6 +44,7 @@ function Home() {
     } else {
       setSearchError(null);
       setFoods(APIData.food);
+      setRecentSearches(addRecentSearch(recentSearches, inputValue));
     }
   }
 
@@ -44,6 +53,18 @@ function Home() {
       handleSetFoods(completedSearch.query, completedSearch.foods);
     }
   }, [completedSearch]);
+
+  useEffect(() => {
+    saveRecentSearches(recentSearches);
+  }, [recentSearches]);
+
+  function search(query: string) {
+    setInputValue(query);
+    setIsClicked(true);
+  }
+
+  const showEmptyState =
+    foods.length === 0 && !isClicked && searchError?.query !== inputValue;
 
   return (
     <Transition>
@@ -61,11 +82,15 @@ function Home() {
           {searchError.message}
         </p>
       )}
-      <Results
-        foods={foods}
-        isLoading={APIData.isLoading}
-        isClicked={isClicked}
-      />
+      {showEmptyState ? (
+        <EmptyState recentSearches={recentSearches} onSearch={search} />
+      ) : (
+        <Results
+          foods={foods}
+          isLoading={APIData.isLoading}
+          isClicked={isClicked}
+        />
+      )}
     </Transition>
   );
 }

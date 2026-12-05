@@ -1,6 +1,12 @@
 // Vercel Function: GET /api/food?id=2709215
 // Returns one food in the same shape as the foods from /api/search.
-import { errorResponse, fetchFdc, json, type Food } from './_lib/fdc.js';
+import {
+  errorResponse,
+  fetchFdc,
+  json,
+  toPortions,
+  type Food,
+} from './_lib/fdc.js';
 
 const ID_PATTERN = /^\d{1,10}$/;
 
@@ -10,6 +16,11 @@ interface FdcFoodDetails {
   foodNutrients?: {
     nutrient?: { id: number; name: string; unitName: string };
     amount?: number;
+  }[];
+  foodPortions?: {
+    portionDescription?: string;
+    gramWeight?: number;
+    sequenceNumber?: number;
   }[];
 }
 
@@ -38,6 +49,13 @@ export async function GET(request: Request): Promise<Response> {
             },
           ]
         : [],
+    ),
+    portions: toPortions(
+      (data.foodPortions ?? []).map((portion) => ({
+        label: portion.portionDescription,
+        grams: portion.gramWeight,
+        order: portion.sequenceNumber,
+      })),
     ),
   };
 

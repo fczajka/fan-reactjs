@@ -5,37 +5,29 @@ import type { ButtonsProps } from './interface';
 import { addToCalculatorText, goBackText } from './constants';
 import { ButtonTypes } from '@enums';
 import { Button } from '@ui';
-import { useAppDispatch } from '@storeHooks';
-import { addFood } from '@storeSlices';
+import { displayFoodName } from '@helpers';
+import { useAddToCalculator } from '../../../hooks/useAddToCalculator';
 
-function Buttons({ food, grams, amounts }: ButtonsProps) {
-  const dispatch = useAppDispatch();
+function Buttons({ food, grams }: ButtonsProps) {
+  const addToCalculator = useAddToCalculator();
 
   return (
-    <div className='flex justify-between mt-4'>
+    <div className='flex justify-between gap-4 mt-6'>
       <Button
-        callback={() =>
-          dispatch(
-            addFood({
-              fdcId: food.fdcId,
-              name: food.description,
-              grams,
-              amounts,
-            }),
-          )
-        }
-        aria={`Add to calculator: ${grams} g of ${food.description}`}
+        callback={() => addToCalculator(food, grams)}
+        aria={`${addToCalculatorText}: ${grams} g of ${displayFoodName(food.description)}`}
+        disabled={grams <= 0}
         type={ButtonTypes.button}
-        myStyle='basis-7/12 p-primary text-sm flex items-center justify-center bg-lavender-light hover:bg-lavender-bright focus:bg-lavender-bright sm:text-base'
+        myStyle='basis-7/12 p-primary text-sm flex items-center justify-center gap-2 bg-lavender-light hover:bg-lavender-bright focus:bg-lavender-bright disabled:opacity-50 disabled:cursor-not-allowed sm:text-base'
       >
-        <span className='mx-1'>{addToCalculatorText}</span>
+        <span>{addToCalculatorText}</span>
         <BsCalculator aria-hidden='true' />
       </Button>
       <Link
         to='/'
-        className='basis-4/12 p-primary text-sm flex items-center justify-center rounded-full bg-sunshine-light transition-all hover:bg-sunshine-bright focus:bg-sunshine-bright sm:text-base'
+        className='basis-5/12 p-primary text-sm flex items-center justify-center gap-2 rounded-full bg-sunshine-light transition-all hover:bg-sunshine-bright focus:bg-sunshine-bright sm:text-base'
       >
-        <span className='mx-1'>{goBackText}</span>
+        <span>{goBackText}</span>
         <RiArrowGoBackFill aria-hidden='true' />
       </Link>
     </div>

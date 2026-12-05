@@ -6,7 +6,15 @@ export function useCloseOutside<T extends HTMLElement>(
 ) {
   useEffect(() => {
     function handleCloseClick(event: MouseEvent) {
-      if (ref.current && ref.current.contains(event.target as Node)) return;
+      const { target } = event;
+      if (!(target instanceof Node) || ref.current?.contains(target)) return;
+      // Clicks on toasts (such as Undo) must not close the dialog.
+      if (
+        target instanceof Element &&
+        target.closest('[data-keep-dialog-open]')
+      ) {
+        return;
+      }
       onClose();
     }
 

@@ -21,15 +21,12 @@ function TestEntryPoint() {
 
 interface RenderAppOptions {
   store?: AppStore;
-  /** Show the "data source" popup, as on a first visit. */
-  showInfoModal?: boolean;
 }
 
 export function renderApp(
   path = '/',
-  { store = setupStore(), showInfoModal = false }: RenderAppOptions = {},
+  { store = setupStore() }: RenderAppOptions = {},
 ) {
-  if (!showInfoModal) localStorage.setItem('modal', 'true');
   const user = userEvent.setup();
   const view = render(
     <Provider store={store}>

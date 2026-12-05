@@ -8,16 +8,29 @@ import { ButtonTypes } from '@enums';
 import { MdOutlineClose } from 'react-icons/md';
 import {
   clearFoods,
+  restoreFoods,
   selectCalculatorFoods,
   selectCalculatorTotals,
 } from '@storeSlices';
+import { useToast } from '../../ui/toast/toastContext';
 import { useCloseOutside } from '@useCloseOutside';
 
 function Calculator({ close }: CalculatorProps) {
   const foods = useAppSelector(selectCalculatorFoods);
   const totals = useAppSelector(selectCalculatorTotals);
   const dispatch = useAppDispatch();
+  const showToast = useToast();
   const ref = useRef<HTMLDivElement>(null);
+
+  function clearAll() {
+    const removed = foods.map((food, index) => ({ food, index }));
+    dispatch(clearFoods());
+    showToast({
+      message: `Cleared ${removed.length} ${removed.length === 1 ? 'food' : 'foods'}`,
+      actionLabel: 'Undo',
+      onAction: () => dispatch(restoreFoods(removed)),
+    });
+  }
 
   useCloseOutside(ref, close);
 
@@ -58,7 +71,7 @@ function Calculator({ close }: CalculatorProps) {
       </div>
       <div className='absolute bottom-0 left-0 w-full p-2 rounded-b-primary border-t-slate-900 border-t-2'>
         <Button
-          callback={() => dispatch(clearFoods())}
+          callback={clearAll}
           aria='Clear all foods'
           type={ButtonTypes.button}
           disabled={foods.length === 0}

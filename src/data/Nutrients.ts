@@ -60,6 +60,30 @@ export function sumAmounts(list: NutrientAmounts[]): NutrientAmounts {
   return total;
 }
 
+/** Per-100 g values scaled to the given grams. */
+export function scaleAmounts(
+  per100g: NutrientAmounts,
+  grams: number,
+): NutrientAmounts {
+  const amounts = emptyAmounts();
+  for (const { key } of NUTRIENTS) amounts[key] = (per100g[key] * grams) / 100;
+  return amounts;
+}
+
+/** Share of energy from protein, carbohydrate and fat (4, 4 and 9 kcal/g). */
+export function energySplit(amounts: NutrientAmounts) {
+  const protein = amounts.protein * 4;
+  const carbohydrate = amounts.carbohydrate * 4;
+  const fat = amounts.fat * 9;
+  const total = protein + carbohydrate + fat;
+  if (total === 0) return null;
+  return {
+    protein: protein / total,
+    carbohydrate: carbohydrate / total,
+    fat: fat / total,
+  };
+}
+
 /** Energy as whole kcal, everything else in grams with two decimals. */
 export function formatAmount(key: NutrientKey, value: number) {
   return key === 'energy' ? Math.round(value).toString() : value.toFixed(2);

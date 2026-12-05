@@ -8,7 +8,8 @@ export interface ButtonProps extends Omit<
 > {
   children: ButtonChildren;
   callback: () => void;
-  aria: string;
+  /** Accessible name; leave out to use the visible text. */
+  aria?: string;
   type: ButtonTypes;
   myStyle: string;
   ref?: Ref<HTMLButtonElement>;
